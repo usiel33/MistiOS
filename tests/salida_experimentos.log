@@ -1,0 +1,303 @@
+MistiOS Bootloader v1.0
+Cargando kernel.... OK
+Entrando a modo protegido...
+            /\
+           /  \        MistiOS 1.0 - Mini Sistema Operativo educativo
+      /\  /    \       Sistemas Operativos - UNSA - 2026-B
+     /  \/      \      x86 32 bits | C + ensamblador | QEMU
+  __/____________\__
+
+[ OK ] GDT: segmentos de código y datos (modelo plano de 4 GB)
+[ OK ] IDT: 256 vectores (excepciones, IRQ y llamadas al sistema int 0x80)
+[ OK ] PIC 8259: IRQ 0-15 remapeadas a los vectores 32-47
+[ OK ] PIT: temporizador a 100 Hz (tick = 10 ms)
+[ OK ] Teclado PS/2 (IRQ 1), distribución la (latinoamericano)
+[ OK ] Puerto serie COM1 (IRQ 4) a 38400 baudios
+[ OK ] Memoria: 32 MB detectados, 7168 marcos de 4 KB disponibles
+[ OK ] Paginación activada (directorio de páginas del kernel en 0x125000)
+[ OK ] Heap del kernel: 0x200000 - 0x400000 (kernel ocupa 179 KB)
+[ OK ] VFS montado: ramfs en / y procfs en /proc
+[ OK ] Planificador: Round Robin apropiativo, quantum 5 ticks
+[ OK ] Demonio deadlockd (detección de interbloqueos)
+[ OK ] Shell iniciada como proceso 1
+
+Bienvenido a MistiOS. Que tengas un buen día!
+Escriba 'help' para ver los comandos. Teclado: la (latinoamericano)
+
+misti:/$ echo === E1 simulador de planificacion ===
+=== E1 simulador de planificacion ===
+misti:/$ simsched
+Carga de trabajo (prioridad: mayor número = más prioridad)
+  Proceso  Llegada  Ráfaga  Prioridad
+  P1             0       8          2
+  P2             1       4          4
+  P3             2       9          1
+  P4             3       5          3
+  P5             4       2          5
+
+Comparación de algoritmos (RR con quantum = 2)
+  Algoritmo     Espera prom.  Retorno prom.  Respuesta prom.  Cambios
+  FCFS              11.40          17.00           11.40          5
+  SJF                8.20          13.80            8.20          5
+  SRTF               6.60          12.20            4.40          6
+  Prioridad          8.20          13.80            8.20          5
+  Round Robin       13.00          18.60            2.80         15
+  -> Menor tiempo de espera promedio: SRTF
+  Detalle con Gantt: simsched <fcfs|sjf|srtf|prio|rr> [quantum]
+misti:/$ simsched fcfs
+FCFS - Diagrama de Gantt
+ |P1      |P2  |P3       |P4   |P5|
+ 0        8    12        21    26 28
+
+  Proceso  Llegada  Ráfaga  Fin  Retorno  Espera  Respuesta
+  P1             0       8    8        8       0          0
+  P2             1       4   12       11       7          7
+  P3             2       9   21       19      10         10
+  P4             3       5   26       23      18         18
+  P5             4       2   28       24      22         22
+  Promedios -> espera: 11.40  retorno: 17.00  respuesta: 11.40
+misti:/$ simsched srtf
+SRTF - Diagrama de Gantt
+ |P1|P2  |P5|P4   |P1     |P3       |
+ 0  1    5  7     12      19        28
+
+  Proceso  Llegada  Ráfaga  Fin  Retorno  Espera  Respuesta
+  P1             0       8   19       19      11          0
+  P2             1       4    5        4       0          0
+  P3             2       9   28       26      17         17
+  P4             3       5   12        9       4          4
+  P5             4       2    7        3       1          1
+  Promedios -> espera: 6.60  retorno: 12.20  respuesta: 4.40
+misti:/$ simsched rr 4
+Round Robin (quantum = 4) - Diagrama de Gantt
+ |P1  |P2  |P3  |P4  |P5|P1  |P3  |P4|P3|
+ 0    4    8    12   16 18   22   26 27 28
+
+  Proceso  Llegada  Ráfaga  Fin  Retorno  Espera  Respuesta
+  P1             0       8   22       22      14          0
+  P2             1       4    8        7       3          3
+  P3             2       9   28       26      17          6
+  P4             3       5   27       24      19          9
+  P5             4       2   18       14      12         12
+  Promedios -> espera: 13.00  retorno: 18.60  respuesta: 6.00
+misti:/$ echo === E2 reparto de CPU: quantum y politica ===
+=== E2 reparto de CPU: quantum y politica ===
+misti:/$ sched quantum 1
+Política: Round Robin | Quantum: 1 ticks (10 ms) | Cambios de contexto: 34
+misti:/$ bench 3
+3 procesos intensivos en CPU durante 3 s. Política: Round Robin, quantum: 1 ticks
+  Proceso     Prio  Ticks CPU   %CPU
+  cpu_baja       2        100    33%  ########
+  cpu_media      5        100    33%  ########
+  cpu_alta       8        100    33%  ########
+  Cambios de contexto: 304
+misti:/$ sched quantum 5
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 353
+misti:/$ bench 3
+3 procesos intensivos en CPU durante 3 s. Política: Round Robin, quantum: 5 ticks
+  Proceso     Prio  Ticks CPU   %CPU
+  cpu_baja       2        100    33%  ########
+  cpu_media      5        100    33%  ########
+  cpu_alta       8        100    33%  ########
+  Cambios de contexto: 64
+misti:/$ sched quantum 20
+Política: Round Robin | Quantum: 20 ticks (200 ms) | Cambios de contexto: 432
+misti:/$ bench 3
+3 procesos intensivos en CPU durante 3 s. Política: Round Robin, quantum: 20 ticks
+  Proceso     Prio  Ticks CPU   %CPU
+  cpu_baja       2        100    33%  ########
+  cpu_media      5        100    33%  ########
+  cpu_alta       8        100    33%  ########
+  Cambios de contexto: 19
+misti:/$ sched quantum 5
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 466
+misti:/$ sched prio
+Política: Prioridades apropiativo | Quantum: 5 ticks (50 ms) | Cambios de contexto: 470
+misti:/$ bench 3
+3 procesos intensivos en CPU durante 3 s. Política: Prioridades, quantum: 5 ticks
+  Proceso     Prio  Ticks CPU   %CPU
+  cpu_baja       2          0     0%  
+  cpu_media      5          0     0%  
+  cpu_alta       8        300   100%  #########################
+  Cambios de contexto: 8
+misti:/$ sched rr
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 493
+misti:/$ echo === E3 condicion de carrera segun quantum ===
+=== E3 condicion de carrera segun quantum ===
+misti:/$ sched quantum 1
+Política: Round Robin | Quantum: 1 ticks (10 ms) | Cambios de contexto: 501
+misti:/$ race
+2 hilos incrementan un contador compartido 1500000 veces cada uno SIN sincronización
+  Esperado: 3000000   Obtenido: 1606467   INCORRECTO (1393533 incrementos perdidos)
+  Tiempo: 300 ms, cambios de contexto: 33, contención del mutex: 0
+misti:/$ sched quantum 5
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 548
+misti:/$ race
+2 hilos incrementan un contador compartido 1500000 veces cada uno SIN sincronización
+  Esperado: 3000000   Obtenido: 1968034   INCORRECTO (1031966 incrementos perdidos)
+  Tiempo: 300 ms, cambios de contexto: 9, contención del mutex: 0
+misti:/$ sched quantum 20
+Política: Round Robin | Quantum: 20 ticks (200 ms) | Cambios de contexto: 571
+misti:/$ race
+2 hilos incrementan un contador compartido 1500000 veces cada uno SIN sincronización
+  Esperado: 3000000   Obtenido: 3000000   CORRECTO
+  Tiempo: 300 ms, cambios de contexto: 3, contención del mutex: 0
+misti:/$ sched quantum 5
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 588
+misti:/$ race mutex
+2 hilos incrementan un contador compartido 1500000 veces cada uno CON mutex
+  Esperado: 3000000   Obtenido: 3000000   CORRECTO
+  Tiempo: 3480 ms, cambios de contexto: 2086436, contención del mutex: 2086425
+misti:/$ echo === E4 memoria y paginacion bajo demanda ===
+=== E4 memoria y paginacion bajo demanda ===
+misti:/$ mem
+Memoria física
+  Total:            32 MB
+  Kernel:           0x100000 - 0x12ce40 (179 KB)
+  Heap del kernel:  0x200000 - 0x400000: usado 32 KB, libre 2015 KB, 7 bloques
+  Marcos de 4 KB:   7168 en total, 0 usados, 7168 libres
+Paginación
+  Activa (CR0.PG = 1), 2 niveles, páginas de 4 KB. CR3 actual = 0x125000
+  Fallos de página atendidos: 0
+  ('mem mapa' muestra el mapa de bits de marcos)
+misti:/$ run memtest 8
+Proceso 'memtest' creado: PID 18, prioridad 5
+[pid 18 memtest] Region privada en 0x40000000 (limite 64 paginas)
+  pag 0: virtual 0x40000000 -> fisica 0x401000 (fallo de pagina: marco asignado)
+misti:/$   pag 1: virtual 0x40001000 -> fisica 0x403000 (fallo de pagina: marco asignado)
+  pag 2: virtual 0x40002000 -> fisica 0x404000 (fallo de pagina: marco asignado)
+  pag 3: virtual 0x40003000 -> fisica 0x405000 (fallo de pagina: marco asignado)
+  pag 4: virtual 0x40004000 -> fisica 0x406000 (fallo de pagina: marco asignado)
+  pag 5: virtual 0x40005000 -> fisica 0x407000 (fallo de pagina: marco asignado)
+  pag 6: virtual 0x40006000 -> fisica 0x408000 (fallo de pagina: marco asignado)
+  pag 7: virtual 0x40007000 -> fisica 0x409000 (fallo de pagina: marco asignado)
+[pid 18 memtest] fallos de pagina: 8, paginas en uso: 8
+run memtest 4
+Proceso 'memtest' creado: PID 19, prioridad 5
+[pid 19 memtest] Region privada en 0x40000000 (limite 64 paginas)
+  pag 0: virtual 0x40000000 -> fisica 0x40b000 (fallo de pagina: marco asignado)
+misti:/$   pag 1: virtual 0x40001000 -> fisica 0x40d000 (fallo de pagina: marco asignado)
+  pag 2: virtual 0x40002000 -> fisica 0x40e000 (fallo de pagina: marco asignado)
+  pag 3: virtual 0x40003000 -> fisica 0x40f000 (fallo de pagina: marco asignado)
+[pid 19 memtest] fallos de pagina: 4, paginas en uso: 4
+mem
+Memoria física
+  Total:            32 MB
+  Kernel:           0x100000 - 0x12ce40 (179 KB)
+  Heap del kernel:  0x200000 - 0x400000: usado 64 KB, libre 1983 KB, 9 bloques
+  Marcos de 4 KB:   7168 en total, 16 usados, 7152 libres
+Paginación
+  Activa (CR0.PG = 1), 2 niveles, páginas de 4 KB. CR3 actual = 0x125000
+  Fallos de página atendidos: 12
+  ('mem mapa' muestra el mapa de bits de marcos)
+misti:/$ sleep 1
+misti:/$ mem
+Memoria física
+  Total:            32 MB
+  Kernel:           0x100000 - 0x12ce40 (179 KB)
+  Heap del kernel:  0x200000 - 0x400000: usado 32 KB, libre 2015 KB, 7 bloques
+  Marcos de 4 KB:   7168 en total, 0 usados, 7168 libres
+Paginación
+  Activa (CR0.PG = 1), 2 niveles, páginas de 4 KB. CR3 actual = 0x125000
+  Fallos de página atendidos: 12
+  ('mem mapa' muestra el mapa de bits de marcos)
+misti:/$ echo === E5 deadlocks con n hilos ===
+=== E5 deadlocks con n hilos ===
+misti:/$ detect auto on
+Detección automática (demonio deadlockd): ACTIVADA
+misti:/$ deadlock 2
+Proceso 20 con 2 hilos: cada hilo toma un recurso y pide el del siguiente.
+  [T25] tomó R1
+  [T26] tomó R2
+  [T25] espera R2...
+  [T26] espera R1...
+Usa 'detect' para ver el grafo de espera y 'detect recover' para resolverlo.
+misti:/$ 
+[deadlockd] Deadlock detectado en un ciclo de 2 hilos: T25 -> T26 -> T25
+Recuperacion: se termina a la victima T26 (dl_hilo1, prioridad 4); sus mutex se liberan.
+  [T25] obtuvo R1 y R2 -> trabaja y termina
+deadlock 3
+Proceso 21 con 3 hilos: cada hilo toma un recurso y pide el del siguiente.
+  [T27] tomó R1
+  [T28] tomó R2
+  [T29] tomó R3
+  [T27] espera R2...
+  [T28] espera R3...
+  [T29] espera R1...
+Usa 'detect' para ver el grafo de espera y 'detect recover' para resolverlo.
+misti:/$ 
+[deadlockd] Deadlock detectado en un ciclo de 3 hilos: T27 -> T28 -> T29 -> T27
+Recuperacion: se termina a la victima T28 (dl_hilo1, prioridad 4); sus mutex se liberan.
+  [T27] obtuvo R1 y R2 -> trabaja y termina
+  [T29] obtuvo R3 y R1 -> trabaja y termina
+deadlock 5
+Proceso 22 con 5 hilos: cada hilo toma un recurso y pide el del siguiente.
+  [T30] tomó R1
+  [T31] tomó R2
+  [T32] tomó R3
+  [T33] tomó R4
+  [T34] tomó R5
+  [T30] espera R2...
+  [T31] espera R3...
+  [T32] espera R4...
+  [T33] espera R5...
+  [T34] espera R1...
+Usa 'detect' para ver el grafo de espera y 'detect recover' para resolverlo.
+misti:/$ 
+[deadlockd] Deadlock detectado en un ciclo de 5 hilos: T30 -> T31 -> T32 -> T33 -> T34 -> T30
+Recuperacion: se termina a la victima T33 (dl_hilo3, prioridad 4); sus mutex se liberan.
+  [T32] obtuvo R3 y R4 -> trabaja y termina
+  [T31] obtuvo R2 y R3 -> trabaja y termina
+  [T30] obtuvo R1 y R2 -> trabaja y termina
+  [T34] obtuvo R5 y R1 -> trabaja y termina
+detect auto off
+Detección automática (demonio deadlockd): desactivada
+misti:/$ echo === E6 banquero ===
+=== E6 banquero ===
+misti:/$ banker
+Algoritmo del banquero (evasión de deadlocks)
+       Asignado   Maximo    Necesita
+        A  B  C   A  B  C   A  B  C
+  P0    0  1  0    7  5  3    7  4  3
+  P1    2  0  0    3  2  2    1  2  2
+  P2    3  0  2    9  0  2    6  0  0
+  P3    2  1  1    2  2  2    0  1  1
+  P4    0  0  2    4  3  3    4  3  1
+  Disponible: A=3 B=3 C=2
+  P1 puede terminar -> libera recursos, Trabajo = (5,3,2)
+  P3 puede terminar -> libera recursos, Trabajo = (7,4,3)
+  P4 puede terminar -> libera recursos, Trabajo = (7,4,5)
+  P0 puede terminar -> libera recursos, Trabajo = (7,5,5)
+  P2 puede terminar -> libera recursos, Trabajo = (10,5,7)
+Estado SEGURO. Secuencia segura: <P1, P3, P4, P0, P2>
+Pruebe: banker req 1 1 0 2  |  banker req 0 0 2 0  |  banker reset
+misti:/$ banker req 1 1 0 2
+Solicitud de P1: (1,0,2)
+  P1 puede terminar -> libera recursos, Trabajo = (5,3,2)
+  P3 puede terminar -> libera recursos, Trabajo = (7,4,3)
+  P4 puede terminar -> libera recursos, Trabajo = (7,4,5)
+  P0 puede terminar -> libera recursos, Trabajo = (7,5,5)
+  P2 puede terminar -> libera recursos, Trabajo = (10,5,7)
+Estado SEGURO. Secuencia segura: <P1, P3, P4, P0, P2>
+Solicitud CONCEDIDA (el sistema queda en estado seguro).
+misti:/$ banker req 4 3 3 0
+Solicitud de P4: (3,3,0)
+P4 debe ESPERAR: no hay recursos disponibles suficientes.
+misti:/$ banker req 0 0 2 0
+Solicitud de P0: (0,2,0)
+Estado INSEGURO: no existe secuencia segura (posible deadlock).
+Solicitud DENEGADA: dejaria al sistema en estado inseguro.
+misti:/$ uptime
+Encendido: 0:01:54 (11490 ticks). CPU ocupada: 14%. Cambios de contexto: 2087268
+misti:/$ irq
+ IRQ  Dispositivo            Interrupciones
+   0  Temporizador (PIT)     11590
+   1  Teclado PS/2           0
+   4  Puerto serie COM1      64
+ Excepciones de CPU:         0
+ Fallos de página (#14):     12
+ Llamadas al sistema (0x80): 2086691
+ Cambios de contexto:        2087272
+ Caracteres recibidos (teclado/serie): 704
+misti:/$ apagar
+Apagando MistiOS. Hasta luego!

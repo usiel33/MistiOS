@@ -1,0 +1,371 @@
+MistiOS Bootloader v1.0
+Cargando kernel.... OK
+Entrando a modo protegido...
+            /\
+           /  \        MistiOS 1.0 - Mini Sistema Operativo educativo
+      /\  /    \       Sistemas Operativos - UNSA - 2026-B
+     /  \/      \      x86 32 bits | C + ensamblador | QEMU
+  __/____________\__
+
+[ OK ] GDT: segmentos de código y datos (modelo plano de 4 GB)
+[ OK ] IDT: 256 vectores (excepciones, IRQ y llamadas al sistema int 0x80)
+[ OK ] PIC 8259: IRQ 0-15 remapeadas a los vectores 32-47
+[ OK ] PIT: temporizador a 100 Hz (tick = 10 ms)
+[ OK ] Teclado PS/2 (IRQ 1), distribución la (latinoamericano)
+[ OK ] Puerto serie COM1 (IRQ 4) a 38400 baudios
+[ OK ] Memoria: 32 MB detectados, 7168 marcos de 4 KB disponibles
+[ OK ] Paginación activada (directorio de páginas del kernel en 0x125000)
+[ OK ] Heap del kernel: 0x200000 - 0x400000 (kernel ocupa 179 KB)
+[ OK ] VFS montado: ramfs en / y procfs en /proc
+[ OK ] Planificador: Round Robin apropiativo, quantum 5 ticks
+[ OK ] Demonio deadlockd (detección de interbloqueos)
+[ OK ] Shell iniciada como proceso 1
+
+Bienvenido a MistiOS. Que tengas un buen día!
+Escriba 'help' para ver los comandos. Teclado: la (latinoamericano)
+
+misti:/$ help
+Comandos de MistiOS (help <comando> para más detalles)
+  General        help clear echo about uptime history teclado sleep reboot 
+                 apagar 
+  Procesos       ps threads pcb progs run kill nice 
+  Planificación  sched simsched bench 
+  Sincronización race prodcons deadlock detect banker 
+  Memoria        mem vmap pages heap 
+  Archivos       ls cd pwd mkdir touch cat write rm mv cp stat tree df 
+  E/S            irq date 
+Programas para 'run': hola contador cpu memtest segv hilos 
+misti:/$ about
+MistiOS 1.0 - Mini Sistema Operativo educativo para x86 (32 bits)
+Curso de Sistemas Operativos - UNSA - 2026-B
+Kernel monolítico en C y ensamblador. Arranca con su propio bootloader en QEMU.
+Componentes: boot, shell, procesos/PCB, planificación RR y prioridades,
+hilos, mutex y semáforos, paginación bajo demanda, E/S por interrupciones,
+VFS (ramfs + procfs), detección de deadlocks y algoritmo del banquero.
+misti:/$ uptime
+Encendido: 0:00:04 (485 ticks). CPU ocupada: 0%. Cambios de contexto: 16
+misti:/$ date
+11/12/2026 17:37:11 (leído del reloj CMOS/RTC)
+misti:/$ ps
+  PID PPID NOMBRE       ESTADO      PRIO HILOS CPU(ms) PAGS  TIPO
+    0    0 kernel       LISTO          0     2    6850    0  kernel
+    1    0 shell        EJECUTANDO    10     1      10    0  kernel
+misti:/$ progs
+Programas disponibles (run <programa> [argumento] [prioridad]):
+  hola       imprime un saludo y termina
+  contador   cuenta cada segundo [n veces]
+  cpu        proceso intensivo en CPU [segundos]
+  memtest    paginacion bajo demanda [paginas]
+  segv       acceso ilegal a memoria (el kernel lo termina)
+  hilos      proceso con varios hilos [2-4]
+misti:/$ run hola
+Proceso 'hola' creado: PID 2, prioridad 5
+[pid 2] Hola desde un proceso de MistiOS! (tid 3)
+misti:/$ run memtest 4
+Proceso 'memtest' creado: PID 3, prioridad 5
+[pid 3 memtest] Region privada en 0x40000000 (limite 64 paginas)
+  pag 0: virtual 0x40000000 -> fisica 0x401000 (fallo de pagina: marco asignado)
+misti:/$   pag 1: virtual 0x40001000 -> fisica 0x403000 (fallo de pagina: marco asignado)
+  pag 2: virtual 0x40002000 -> fisica 0x404000 (fallo de pagina: marco asignado)
+  pag 3: virtual 0x40003000 -> fisica 0x405000 (fallo de pagina: marco asignado)
+[pid 3 memtest] fallos de pagina: 4, paginas en uso: 4
+pages 3
+Páginas privadas del proceso 3 (memtest):
+  virtual 0x40000000 -> marco físico 0x00401000
+  virtual 0x40001000 -> marco físico 0x00403000
+  virtual 0x40002000 -> marco físico 0x00404000
+  virtual 0x40003000 -> marco físico 0x00405000
+Total: 4 páginas, 4 fallos de página
+misti:/$ vmap 3 0x40001000
+Traducción de 0x40001000 en el proceso 3 (directorio en 0x400000)
+  Índice directorio = 256, índice tabla = 1, desplazamiento = 0x0
+  PDE[256] = 0x00402027 (presente)
+  PTE[1] = 0x00403067 (presente)
+  Dirección física = 0x00403000
+misti:/$ vmap 3 0x40100000
+Traducción de 0x40100000 en el proceso 3 (directorio en 0x400000)
+  Índice directorio = 256, índice tabla = 256, desplazamiento = 0x0
+  PDE[256] = 0x00402027 (presente)
+  PTE[256] = 0x00000000 (NO presente)
+  No mapeada: un acceso provocaría un fallo de página.
+misti:/$ run segv
+Proceso 'segv' creado: PID 4, prioridad 5
+[pid 4 segv] Escribiendo en 0x40040000 (fuera de mi region)...
+
+[pid 4 segv] Fallo de segmentacion: acceso invalido a 0x40040000 (EIP=0x104b16).
+  Proceso terminado por el kernel.
+misti:/$ run hilos 3
+Proceso 'hilos' creado: PID 5, prioridad 5
+[pid 5 hilos] Creando 3 hilos que comparten el espacio de direcciones
+  [tid 6] hilo 0 escribe en 0x40000000 (iteracion 1)
+  [tid 7] hilo 1 escribe en 0x40000004 (iteracion 1)
+  [tid 8] hilo 2 escribe en 0x40000008 (iteracion 1)
+misti:/$   [tid 6] hilo 0 escribe en 0x40000000 (iteracion 2)
+  [tid 7] hilo 1 escribe en 0x40000004 (iteracion 2)
+  [tid 8] hilo 2 escribe en 0x40000008 (iteracion 2)
+  [tid 6] hilo 0 escribe en 0x40000000 (iteracion 3)
+  [tid 7] hilo 1 escribe en 0x40000004 (iteracion 3)
+  [tid 8] hilo 2 escribe en 0x40000008 (iteracion 3)
+[pid 5 hilos] Todos los hilos usaron la misma pagina fisica 0x407000
+mem
+Memoria física
+  Total:            32 MB
+  Kernel:           0x100000 - 0x12ce40 (179 KB)
+  Heap del kernel:  0x200000 - 0x400000: usado 48 KB, libre 1999 KB, 8 bloques
+  Marcos de 4 KB:   7168 en total, 6 usados, 7162 libres
+Paginación
+  Activa (CR0.PG = 1), 2 niveles, páginas de 4 KB. CR3 actual = 0x125000
+  Fallos de página atendidos: 6
+  ('mem mapa' muestra el mapa de bits de marcos)
+misti:/$ heap test
+Heap del kernel: usado 49536 bytes, libre 2047488 bytes, 8 bloques, 12 asignaciones, 5 liberaciones
+  kmalloc: a=0x20c200 (1000 B)  b=0x20c600 (2000 B)  c=0x20cde0 (3000 B) -> 11 bloques
+  kfree(b): hueco libre en medio -> 11 bloques
+  kmalloc(500) = 0x20c600 (first-fit reutiliza el hueco de b)
+  kfree(a, c, d): los bloques libres se fusionan -> 8 bloques
+misti:/$ irq
+ IRQ  Dispositivo            Interrupciones
+   0  Temporizador (PIT)     2391
+   1  Teclado PS/2           0
+   4  Puerto serie COM1      17
+ Excepciones de CPU:         0
+ Fallos de página (#14):     6
+ Llamadas al sistema (0x80): 84
+ Cambios de contexto:        112
+ Caracteres recibidos (teclado/serie): 138
+misti:/$ race
+2 hilos incrementan un contador compartido 1500000 veces cada uno SIN sincronización
+  Esperado: 3000000   Obtenido: 1506525   INCORRECTO (1493475 incrementos perdidos)
+  Tiempo: 300 ms, cambios de contexto: 10, contención del mutex: 0
+misti:/$ race mutex
+2 hilos incrementan un contador compartido 1500000 veces cada uno CON mutex
+  Esperado: 3000000   Obtenido: 3000000   CORRECTO
+  Tiempo: 4380 ms, cambios de contexto: 2702035, contención del mutex: 2702023
+misti:/$ sched
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2702173
+misti:/$ simsched
+Carga de trabajo (prioridad: mayor número = más prioridad)
+  Proceso  Llegada  Ráfaga  Prioridad
+  P1             0       8          2
+  P2             1       4          4
+  P3             2       9          1
+  P4             3       5          3
+  P5             4       2          5
+
+Comparación de algoritmos (RR con quantum = 2)
+  Algoritmo     Espera prom.  Retorno prom.  Respuesta prom.  Cambios
+  FCFS              11.40          17.00           11.40          5
+  SJF                8.20          13.80            8.20          5
+  SRTF               6.60          12.20            4.40          6
+  Prioridad          8.20          13.80            8.20          5
+  Round Robin       13.00          18.60            2.80         15
+  -> Menor tiempo de espera promedio: SRTF
+  Detalle con Gantt: simsched <fcfs|sjf|srtf|prio|rr> [quantum]
+misti:/$ simsched rr 2
+Round Robin (quantum = 2) - Diagrama de Gantt
+ |P1|P2|P3|P1|P4|P5|P2|P3|P1|P4|P3|P1|P4|P3 |
+ 0  2  4  6  8  10 12 14 16 18 20 22 24 25  28
+
+  Proceso  Llegada  Ráfaga  Fin  Retorno  Espera  Respuesta
+  P1             0       8   24       24      16          0
+  P2             1       4   14       13       9          1
+  P3             2       9   28       26      17          2
+  P4             3       5   25       22      17          5
+  P5             4       2   12        8       6          6
+  Promedios -> espera: 13.00  retorno: 18.60  respuesta: 2.80
+misti:/$ simsched sjf
+SJF - Diagrama de Gantt
+ |P1      |P5|P2  |P4   |P3       |
+ 0        8  10   14    19        28
+
+  Proceso  Llegada  Ráfaga  Fin  Retorno  Espera  Respuesta
+  P1             0       8    8        8       0          0
+  P2             1       4   14       13       9          9
+  P3             2       9   28       26      17         17
+  P4             3       5   19       16      11         11
+  P5             4       2   10        6       4          4
+  Promedios -> espera: 8.20  retorno: 13.80  respuesta: 8.20
+misti:/$ bench 2
+3 procesos intensivos en CPU durante 2 s. Política: Round Robin, quantum: 5 ticks
+  Proceso     Prio  Ticks CPU   %CPU
+  cpu_baja       2         70    33%  ########
+  cpu_media      5         70    33%  ########
+  cpu_alta       8         70    33%  ########
+  Cambios de contexto: 45
+misti:/$ sched prio
+Política: Prioridades apropiativo | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2702244
+misti:/$ bench 2
+3 procesos intensivos en CPU durante 2 s. Política: Prioridades, quantum: 5 ticks
+  Proceso     Prio  Ticks CPU   %CPU
+  cpu_baja       2          0     0%  
+  cpu_media      5          0     0%  
+  cpu_alta       8        200   100%  #########################
+  Cambios de contexto: 6
+misti:/$ sched rr
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2702265
+misti:/$ prodcons 8
+Buffer acotado de 4 posiciones. Semáforos: vacíos=4, llenos=0 + mutex
+  [Productor] produce  10   buffer: 1/4
+  [Consumidor] consume  10  buffer: 0/4
+  [Productor] produce  20   buffer: 1/4
+  [Productor] produce  30   buffer: 2/4
+  [Productor] produce  40   buffer: 3/4
+  [Consumidor] consume  20  buffer: 2/4
+  [Productor] produce  50   buffer: 3/4
+  [Productor] produce  60   buffer: 4/4
+  [Productor] buffer lleno -> se bloquea
+  [Consumidor] consume  30  buffer: 3/4
+  [Productor] produce  70   buffer: 4/4
+  [Productor] buffer lleno -> se bloquea
+  [Consumidor] consume  40  buffer: 3/4
+  [Productor] produce  80   buffer: 4/4
+  [Consumidor] consume  50  buffer: 3/4
+  [Consumidor] consume  60  buffer: 2/4
+  [Consumidor] consume  70  buffer: 1/4
+  [Consumidor] consume  80  buffer: 0/4
+Productor-consumidor terminado: 8 producidos, 8 consumidos, buffer final 0
+misti:/$ deadlock
+Proceso 15 con 2 hilos: cada hilo toma un recurso y pide el del siguiente.
+  [T21] tomó R1
+  [T22] tomó R2
+  [T21] espera R2...
+  [T22] espera R1...
+Usa 'detect' para ver el grafo de espera y 'detect recover' para resolverlo.
+misti:/$ threads
+  TID  PID NOMBRE       ESTADO      PRIO CPU(ms) CAMBIOS ESPERA
+    0    0 idle         LISTO          0   47120     100 
+    1    0 deadlockd    DURMIENDO      9       0      56 170 ms
+    2    1 shell        EJECUTANDO    10      70      43 
+   21   15 deadlock     BLOQUEADO      5       0       2 mutex R2
+   22   15 dl_hilo1     BLOQUEADO      4       0       2 mutex R1
+misti:/$ detect
+Grafo de espera (Ti --[mutex]--> Tj : Ti espera a Tj)
+  T21 (deadlock) --[R2]--> T22 (dl_hilo1)
+  T22 (dl_hilo1) --[R1]--> T21 (deadlock)
+DEADLOCK detectado! Ciclo: T21 -> T22 -> T21
+Use 'detect recover' para eliminar una víctima y romper el ciclo.
+misti:/$ detect recover
+Grafo de espera (Ti --[mutex]--> Tj : Ti espera a Tj)
+  T21 (deadlock) --[R2]--> T22 (dl_hilo1)
+  T22 (dl_hilo1) --[R1]--> T21 (deadlock)
+DEADLOCK detectado! Ciclo: T21 -> T22 -> T21
+Recuperacion: se termina a la victima T22 (dl_hilo1, prioridad 4); sus mutex se liberan.
+  [T21] obtuvo R1 y R2 -> trabaja y termina
+Grafo de espera (Ti --[mutex]--> Tj : Ti espera a Tj)
+  (sin aristas: ningun hilo espera un mutex ocupado)
+No hay deadlock (el grafo de espera no tiene ciclos).
+misti:/$ detect auto on
+Detección automática (demonio deadlockd): ACTIVADA
+misti:/$ deadlock 3
+Proceso 16 con 3 hilos: cada hilo toma un recurso y pide el del siguiente.
+  [T23] tomó R1
+  [T24] tomó R2
+  [T25] tomó R3
+  [T23] espera R2...
+  [T24] espera R3...
+  [T25] espera R1...
+Usa 'detect' para ver el grafo de espera y 'detect recover' para resolverlo.
+misti:/$ 
+[deadlockd] Deadlock detectado en un ciclo de 3 hilos: T23 -> T24 -> T25 -> T23
+Recuperacion: se termina a la victima T24 (dl_hilo1, prioridad 4); sus mutex se liberan.
+  [T23] obtuvo R1 y R2 -> trabaja y termina
+  [T25] obtuvo R3 y R1 -> trabaja y termina
+detect auto off
+Detección automática (demonio deadlockd): desactivada
+misti:/$ banker
+Algoritmo del banquero (evasión de deadlocks)
+       Asignado   Maximo    Necesita
+        A  B  C   A  B  C   A  B  C
+  P0    0  1  0    7  5  3    7  4  3
+  P1    2  0  0    3  2  2    1  2  2
+  P2    3  0  2    9  0  2    6  0  0
+  P3    2  1  1    2  2  2    0  1  1
+  P4    0  0  2    4  3  3    4  3  1
+  Disponible: A=3 B=3 C=2
+  P1 puede terminar -> libera recursos, Trabajo = (5,3,2)
+  P3 puede terminar -> libera recursos, Trabajo = (7,4,3)
+  P4 puede terminar -> libera recursos, Trabajo = (7,4,5)
+  P0 puede terminar -> libera recursos, Trabajo = (7,5,5)
+  P2 puede terminar -> libera recursos, Trabajo = (10,5,7)
+Estado SEGURO. Secuencia segura: <P1, P3, P4, P0, P2>
+Pruebe: banker req 1 1 0 2  |  banker req 0 0 2 0  |  banker reset
+misti:/$ banker req 1 1 0 2
+Solicitud de P1: (1,0,2)
+  P1 puede terminar -> libera recursos, Trabajo = (5,3,2)
+  P3 puede terminar -> libera recursos, Trabajo = (7,4,3)
+  P4 puede terminar -> libera recursos, Trabajo = (7,4,5)
+  P0 puede terminar -> libera recursos, Trabajo = (7,5,5)
+  P2 puede terminar -> libera recursos, Trabajo = (10,5,7)
+Estado SEGURO. Secuencia segura: <P1, P3, P4, P0, P2>
+Solicitud CONCEDIDA (el sistema queda en estado seguro).
+misti:/$ banker req 0 0 2 0
+Solicitud de P0: (0,2,0)
+Estado INSEGURO: no existe secuencia segura (posible deadlock).
+Solicitud DENEGADA: dejaria al sistema en estado inseguro.
+misti:/$ mkdir /home/proyecto
+misti:/$ cd /home/proyecto
+misti:/home/proyecto$ write notas.txt Hola desde MistiOS
+19 bytes escritos en notas.txt
+misti:/home/proyecto$ echo segunda linea >> notas.txt
+misti:/home/proyecto$ cat notas.txt
+Hola desde MistiOS
+segunda linea
+misti:/home/proyecto$ cp notas.txt copia.txt
+misti:/home/proyecto$ mv copia.txt /tmp/movido.txt
+misti:/home/proyecto$ ls
+  notas.txt            33 bytes
+misti:/home/proyecto$ stat notas.txt
+  Ruta:    /home/proyecto/notas.txt
+  Inodo:   17
+  Tipo:    archivo regular (ramfs)
+  Tamaño:  33 bytes (capacidad 64)
+  Padre:   inodo 16
+  Creado:  70.02 s   Modificado: 71.02 s (desde el arranque)
+misti:/home/proyecto$ cd /
+misti:/$ tree
+  /
+  |-- README.txt
+  |-- bin/
+  |-- etc/
+  |   |-- motd
+  |   |-- version
+  |-- home/
+  |   |-- notas.txt
+  |   |-- proyecto/
+  |   |   |-- notas.txt
+  |-- proc/
+  |   |-- cpuinfo
+  |   |-- interrupts
+  |   |-- meminfo
+  |   |-- procesos
+  |   |-- uptime
+  |   |-- version
+  |-- tmp/
+  |   |-- movido.txt
+misti:/$ cat /proc/meminfo
+MemTotal:      32768 KB
+Kernel:        179 KB
+HeapUsado:     32 KB
+HeapLibre:     2015 KB
+MarcosTotal:   7168
+MarcosUsados:  0
+MarcosLibres:  7168
+FallosPagina:  6
+misti:/$ cat /proc/cpuinfo
+Fabricante:  GenuineIntel
+Familia: 6  Modelo: 6  Stepping: 3
+Funciones:   fpu pse pae apic 
+CPUID max:   4
+misti:/$ rm /home/proyecto
+rm: el directorio no está vacío
+misti:/$ rm /home/proyecto/notas.txt
+misti:/$ rm /home/proyecto
+misti:/$ df
+Sistema de archivos   Inodos usados   Inodos libres   Datos
+ramfs + procfs                   17             111   314 bytes
+misti:/$ kill 1
+kill: no se puede terminar al kernel ni a la shell
+misti:/$ noexiste
+noexiste: comando no encontrado. Escriba 'help' para ver los comandos.
+misti:/$ apagar
+Apagando MistiOS. Hasta luego!
