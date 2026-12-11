@@ -43,12 +43,12 @@ Componentes: boot, shell, procesos/PCB, planificación RR y prioridades,
 hilos, mutex y semáforos, paginación bajo demanda, E/S por interrupciones,
 VFS (ramfs + procfs), detección de deadlocks y algoritmo del banquero.
 misti:/$ uptime
-Encendido: 0:00:04 (485 ticks). CPU ocupada: 0%. Cambios de contexto: 16
+Encendido: 0:00:04 (484 ticks). CPU ocupada: 0%. Cambios de contexto: 16
 misti:/$ date
-11/12/2026 17:37:11 (leído del reloj CMOS/RTC)
+11/12/2026 20:36:54 (leído del reloj CMOS/RTC)
 misti:/$ ps
   PID PPID NOMBRE       ESTADO      PRIO HILOS CPU(ms) PAGS  TIPO
-    0    0 kernel       LISTO          0     2    6850    0  kernel
+    0    0 kernel       LISTO          0     2    6840    0  kernel
     1    0 shell        EJECUTANDO    10     1      10    0  kernel
 misti:/$ progs
 Programas disponibles (run <programa> [argumento] [prioridad]):
@@ -64,10 +64,10 @@ Proceso 'hola' creado: PID 2, prioridad 5
 misti:/$ run memtest 4
 Proceso 'memtest' creado: PID 3, prioridad 5
 [pid 3 memtest] Region privada en 0x40000000 (limite 64 paginas)
-  pag 0: virtual 0x40000000 -> fisica 0x401000 (fallo de pagina: marco asignado)
-misti:/$   pag 1: virtual 0x40001000 -> fisica 0x403000 (fallo de pagina: marco asignado)
-  pag 2: virtual 0x40002000 -> fisica 0x404000 (fallo de pagina: marco asignado)
-  pag 3: virtual 0x40003000 -> fisica 0x405000 (fallo de pagina: marco asignado)
+  pag 0: 0x40000000 -> fisica 0x401000 (fallo de pagina: marco asignado)
+misti:/$   pag 1: 0x40001000 -> fisica 0x403000 (fallo de pagina: marco asignado)
+  pag 2: 0x40002000 -> fisica 0x404000 (fallo de pagina: marco asignado)
+  pag 3: 0x40003000 -> fisica 0x405000 (fallo de pagina: marco asignado)
 [pid 3 memtest] fallos de pagina: 4, paginas en uso: 4
 pages 3
 Páginas privadas del proceso 3 (memtest):
@@ -135,14 +135,14 @@ misti:/$ irq
  Caracteres recibidos (teclado/serie): 138
 misti:/$ race
 2 hilos incrementan un contador compartido 1500000 veces cada uno SIN sincronización
-  Esperado: 3000000   Obtenido: 1506525   INCORRECTO (1493475 incrementos perdidos)
-  Tiempo: 300 ms, cambios de contexto: 10, contención del mutex: 0
+  Esperado: 3000000   Obtenido: 1950308   INCORRECTO (1049692 incrementos perdidos)
+  Tiempo: 320 ms, cambios de contexto: 10, contención del mutex: 0
 misti:/$ race mutex
 2 hilos incrementan un contador compartido 1500000 veces cada uno CON mutex
   Esperado: 3000000   Obtenido: 3000000   CORRECTO
-  Tiempo: 4380 ms, cambios de contexto: 2702035, contención del mutex: 2702023
+  Tiempo: 3620 ms, cambios de contexto: 2112784, contención del mutex: 2112771
 misti:/$ sched
-Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2702173
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2112924
 misti:/$ simsched
 Carga de trabajo (prioridad: mayor número = más prioridad)
   Proceso  Llegada  Ráfaga  Prioridad
@@ -186,23 +186,23 @@ SJF - Diagrama de Gantt
   P5             4       2   10        6       4          4
   Promedios -> espera: 8.20  retorno: 13.80  respuesta: 8.20
 misti:/$ bench 2
-3 procesos intensivos en CPU durante 2 s. Política: Round Robin, quantum: 5 ticks
+3 procesos de CPU durante 2 s. Política: Round Robin, quantum: 5 ticks
   Proceso     Prio  Ticks CPU   %CPU
   cpu_baja       2         70    33%  ########
   cpu_media      5         70    33%  ########
   cpu_alta       8         70    33%  ########
   Cambios de contexto: 45
 misti:/$ sched prio
-Política: Prioridades apropiativo | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2702244
+Política: Prioridades apropiativo | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2112997
 misti:/$ bench 2
-3 procesos intensivos en CPU durante 2 s. Política: Prioridades, quantum: 5 ticks
+3 procesos de CPU durante 2 s. Política: Prioridades, quantum: 5 ticks
   Proceso     Prio  Ticks CPU   %CPU
   cpu_baja       2          0     0%  
   cpu_media      5          0     0%  
   cpu_alta       8        200   100%  #########################
   Cambios de contexto: 6
 misti:/$ sched rr
-Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2702265
+Política: Round Robin | Quantum: 5 ticks (50 ms) | Cambios de contexto: 2113018
 misti:/$ prodcons 8
 Buffer acotado de 4 posiciones. Semáforos: vacíos=4, llenos=0 + mutex
   [Productor] produce  10   buffer: 1/4
@@ -233,9 +233,9 @@ Proceso 15 con 2 hilos: cada hilo toma un recurso y pide el del siguiente.
 Usa 'detect' para ver el grafo de espera y 'detect recover' para resolverlo.
 misti:/$ threads
   TID  PID NOMBRE       ESTADO      PRIO CPU(ms) CAMBIOS ESPERA
-    0    0 idle         LISTO          0   47120     100 
+    0    0 idle         LISTO          0   47860     102 
     1    0 deadlockd    DURMIENDO      9       0      56 170 ms
-    2    1 shell        EJECUTANDO    10      70      43 
+    2    1 shell        EJECUTANDO    10     100      43 
    21   15 deadlock     BLOQUEADO      5       0       2 mutex R2
    22   15 dl_hilo1     BLOQUEADO      4       0       2 mutex R1
 misti:/$ detect
@@ -320,7 +320,7 @@ misti:/home/proyecto$ stat notas.txt
   Tipo:    archivo regular (ramfs)
   Tamaño:  33 bytes (capacidad 64)
   Padre:   inodo 16
-  Creado:  70.02 s   Modificado: 71.02 s (desde el arranque)
+  Creado:  70.03 s   Modificado: 71.04 s (desde el arranque)
 misti:/home/proyecto$ cd /
 misti:/$ tree
   /
@@ -369,3 +369,4 @@ misti:/$ noexiste
 noexiste: comando no encontrado. Escriba 'help' para ver los comandos.
 misti:/$ apagar
 Apagando MistiOS. Hasta luego!
+Ya puede cer

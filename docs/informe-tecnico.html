@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe técnico - MistiOS</title>
+<link rel="stylesheet" href="informe.css">
+</head>
+<body>
+
+<div class="portada">
+  <img class="sello" src="img/sello-unsa.png">
+  <div class="vl r1"></div><div class="vl b"></div><div class="vl r2"></div>
+  <div class="uni">UNIVERSIDAD NACIONAL<br>DE SAN AGUSTÍN</div>
+  <div class="hl a"></div><div class="hl b"></div>
+  <div class="fac">FACULTAD DE INGENIERÍA DE PRODUCCIÓN<br>Y SERVICIOS</div>
+  <div class="hl c"></div>
+  <div class="curso">SISTEMAS OPERATIVOS</div>
+  <div class="hl d"></div>
+  <div class="datos">
+    <div class="k">DOCENTE:</div>
+    <div>ING. NORMAN PATRICK HARVEY ARCE</div>
+    <div class="k">CURSO:</div>
+    <div>SISTEMAS OPERATIVOS</div>
+    <div class="t">PROYECTO FINAL: MISTIOS<br><span style="font-size:13pt">INFORME TÉCNICO</span></div>
+    <div class="k">CARRERA:</div>
+    <div>ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS</div>
+    <div class="k" style="margin-top:22pt">INTEGRANTES:</div>
+    <ul>
+      <li>LLAVE AGUILAR, JAFET MARTIN</li>
+      <li>QUISPE PUMA, USIEL SURIEL</li>
+    </ul>
+    <div class="lugar">AREQUIPA - PERÚ</div>
+    <div style="margin-top:10pt">2026</div>
+  </div>
+</div>
+
+<h1>1. Introducción</h1>
+<p>El sistema operativo es el software que administra los recursos de una computadora y ofrece a los programas un
+entorno de ejecución. Sus responsabilidades principales son la gestión de procesos y de la CPU, la memoria, la
+entrada/salida y los archivos. En los cursos de Sistemas Operativos estos temas suelen estudiarse por separado y de
+forma teórica. Sin embargo, su verdadera complejidad aparece cuando todos deben convivir en un mismo núcleo y
+responder a las interrupciones del hardware [1], [2].</p>
+<p>Este informe presenta <b>MistiOS</b>, un sistema operativo educativo para la arquitectura x86 de 32 bits,
+desarrollado en C y ensamblador. Su nombre proviene del volcán Misti de Arequipa. MistiOS arranca desde su propio
+sector de arranque en una máquina virtual QEMU, inicializa el hardware y ofrece un intérprete de comandos desde el
+cual se ejecutan procesos y se observan, en funcionamiento, los mecanismos estudiados durante el curso.</p>
+<p>El proyecto no busca construir un sistema operativo comercial. Su objetivo es demostrar, con un sistema
+funcional, el arranque, la gestión de procesos y su PCB, la planificación de CPU, los hilos y la sincronización, la
+gestión de memoria con paginación, el manejo de E/S, el sistema de archivos virtual y la detección de interbloqueos.
+El documento describe los fundamentos de cada componente, las decisiones de diseño, la implementación y los
+resultados obtenidos.</p>
+
+<h1>2. Objetivos</h1>
+<h2>2.1. Objetivo general</h2>
+<p>Diseñar e implementar un mini sistema operativo educativo que se ejecute en una máquina virtual QEMU e integre
+los principios de sistemas operativos estudiados en el curso, demostrando su funcionamiento mediante comandos,
+pruebas y experimentos.</p>
+<h2>2.2. Objetivos específicos</h2>
+<ul>
+  <li>Implementar un cargador de arranque que pase del modo real al modo protegido y cargue el núcleo en memoria.</li>
+  <li>Manejar las interrupciones del hardware y las excepciones del procesador, y ofrecer llamadas al sistema.</li>
+  <li>Representar procesos e hilos mediante bloques de control (PCB y TCB) con cambio de contexto real.</li>
+  <li>Construir un planificador apropiativo con las políticas Round Robin y prioridades, y comparar algoritmos clásicos.</li>
+  <li>Proveer mutex y semáforos, y detectar, resolver y evitar interbloqueos.</li>
+  <li>Activar la paginación, aislar los espacios de direcciones de los procesos y asignar páginas bajo demanda.</li>
+  <li>Implementar controladores de E/S dirigidos por interrupciones y un sistema de archivos virtual jerárquico.</li>
+  <li>Verificar el sistema con pruebas automatizadas y experimentos reproducibles.</li>
+</ul>
+
+<h1>3. Marco teórico</h1>
+<h2>3.1. Núcleo y arranque en x86</h2>
+<p>Al encender una PC compatible, la BIOS carga el primer sector del disco (512 bytes, terminado en la firma
+0xAA55) en la dirección 0x7C00 y le cede el control. En ese momento el procesador está en <b>modo real</b>: usa
+16 bits y solo direcciona 1 MB. Para usar 32 bits y toda la memoria, el cargador debe habilitar la línea A20,
+definir una Tabla Global de Descriptores (GDT) y activar el bit PE del registro CR0, con lo que el procesador entra
+en <b>modo protegido</b> [3], [4]. Desde ese punto, el núcleo controla las interrupciones mediante la Tabla de
+Descriptores de Interrupción (IDT).</p>
+<h2>3.2. Procesos, hilos y planificación</h2>
+<p>Un proceso es un programa en ejecución. El sistema lo representa con un <b>bloque de control de proceso
+(PCB)</b>, que guarda su identificador, estado, información de memoria, contabilidad y contexto de CPU. Un hilo es
+la unidad básica de uso de la CPU: los hilos de un mismo proceso comparten su espacio de direcciones, pero cada uno
+tiene su propia pila y sus propios registros [1]. El planificador decide qué hilo listo se ejecuta. Los criterios
+habituales para evaluarlo son el tiempo de espera, de retorno y de respuesta. Los algoritmos clásicos son FCFS, SJF,
+SRTF, prioridades y Round Robin.</p>
+<h2>3.3. Sincronización e interbloqueos</h2>
+<p>Cuando varios hilos acceden a datos compartidos y el resultado depende del orden en que se intercalan, se produce
+una <b>condición de carrera</b>. Los mutex y los semáforos garantizan la exclusión mutua en la sección crítica.
+Un interbloqueo ocurre cuando se cumplen a la vez cuatro condiciones: exclusión mutua, retención y espera, no
+apropiación y espera circular. Se puede detectar buscando ciclos en el <b>grafo de espera</b>, o evitar con el
+<b>algoritmo del banquero</b>, que solo concede una solicitud si el sistema queda en un estado seguro [1], [2].</p>
+<h2>3.4. Memoria y paginación</h2>
+<p>La paginación divide la memoria lógica de cada proceso en páginas y la memoria física en marcos del mismo tamaño.
+Una tabla de páginas relaciona ambas. En x86 de 32 bits la traducción tiene dos niveles: los 10 bits superiores de
+la dirección seleccionan una entrada del directorio de páginas, los 10 siguientes una entrada de la tabla de
+páginas, y los 12 inferiores son el desplazamiento dentro de una página de 4 KB [4]. Si la página no está presente,
+el procesador genera un <b>fallo de página</b> (excepción 14) y deja en CR2 la dirección que lo causó. Esto permite
+asignar memoria <b>bajo demanda</b>.</p>
+<h2>3.5. Entrada/salida y sistemas de archivos</h2>
+<p>Los dispositivos se controlan mediante puertos de E/S o memoria mapeada. Para no desperdiciar CPU en espera
+activa, avisan que tienen datos mediante <b>interrupciones</b>, que llegan al procesador a través del controlador
+PIC 8259 [3]. Un <b>sistema de archivos virtual (VFS)</b> ofrece una interfaz común (buscar, leer, escribir) sobre
+distintas implementaciones: archivos en memoria, en disco, o archivos generados por el núcleo, como
+<code>/proc</code> en Linux [5].</p>
+
+<h1>4. Tecnologías y entorno de desarrollo</h1>
+<table>
+  <tr><th>Herramienta</th><th>Uso en el proyecto</th></tr>
+  <tr><td>Lenguaje C (gnu99, modo <i>freestanding</i>)</td><td>Núcleo del sistema, sin biblioteca estándar: se implementaron <code>memcpy</code>, <code>printf</code> y demás funciones.</td></tr>
+  <tr><td>Ensamblador NASM</td><td>Cargador de arranque, punto de entrada, rutinas de interrupción y cambio de contexto.</td></tr>
+  <tr><td>GCC y GNU ld</td><td>Compilación para i386 (<code>-m32</code>) y enlace con un script propio en la dirección 1 MB.</td></tr>
+  <tr><td>QEMU (qemu-system-i386)</td><td>Máquina virtual: PC con 32 MB de RAM y un disco con la imagen del sistema.</td></tr>
+  <tr><td>Make, Git, Bash, Python</td><td>Compilación, control de versiones, pruebas automatizadas y generación de capturas.</td></tr>
+  <tr><td>Windows 11 con WSL (Ubuntu)</td><td>Sistema anfitrión. El proyecto también se compila en Linux nativo.</td></tr>
+</table>
+<p class="caption">Tabla 1. Tecnologías utilizadas. Elaboración propia.</p>
+<p>El sistema consta de aproximadamente 4000 líneas de código en 36 archivos fuente. El núcleo compilado ocupa
+alrededor de 58 KB y la imagen de disco final, 1 MB.</p>
+
+<h1>5. Diseño e implementación de MistiOS</h1>
+<h2>5.1. Arquitectura general</h2>
+<p>MistiOS tiene un <b>núcleo monolítico</b>: todos sus subsistemas se ejecutan en el anillo 0 y comparten el
+espacio del núcleo. Los programas son funciones que el núcleo lanza como procesos independientes. Cada proceso tiene
+su propio directorio de páginas y su PCB, y se comunica con el núcleo mediante la interrupción <code>int 0x80</code>.
+La Figura 1 muestra las capas del sistema.</p>
+<div class="layers">
+  <div class="h">Shell (proceso 1) y programas: hola, contador, cpu, memtest, segv, hilos</div>
+  <div class="m">Llamadas al sistema (int 0x80): yield, write, sleep, exit, getpid, gettid</div>
+  <div>Procesos e hilos (PCB/TCB) · Planificador RR y prioridades · Mutex y semáforos · Deadlocks</div>
+  <div>Memoria: marcos físicos, paginación bajo demanda y heap · VFS: ramfs + procfs</div>
+  <div class="m">Interrupciones: IDT, PIC 8259, excepciones · Controladores: VGA, teclado, COM1, PIT, RTC</div>
+  <div class="h">Cargador de arranque (MBR) → modo protegido → núcleo en 1 MB</div>
+</div>
+<p class="caption">Figura 1. Arquitectura en capas de MistiOS. Elaboración propia.</p>
+<table>
+  <tr><th>Rango físico</th><th>Contenido</th></tr>
+  <tr><td>0x000000 – 0x0FFFFF</td><td>BIOS, cargador de arranque (0x7C00) y memoria de video VGA (0xB8000)</td></tr>
+  <tr><td>0x100000 – 0x1FFFFF</td><td>Imagen del núcleo: código, datos, BSS y pila de arranque</td></tr>
+  <tr><td>0x200000 – 0x3FFFFF</td><td>Heap del núcleo (<code>kmalloc</code>/<code>kfree</code>): pilas de hilos y datos de archivos</td></tr>
+  <tr><td>0x400000 – fin de la RAM</td><td>Marcos de 4 KB para directorios, tablas y páginas de los procesos</td></tr>
+</table>
+<p class="caption">Tabla 2. Mapa de la memoria física. Elaboración propia.</p>
+
+<h2>5.2. Kernel y proceso de arranque</h2>
+<p>El cargador (<code>boot/boot.asm</code>) ocupa exactamente un sector. Primero verifica que la BIOS soporte la
+lectura extendida y lee el núcleo por bloques de 32 sectores con direccionamiento LBA (INT 13h, función 42h) hacia
+la dirección 0x10000; el Makefile le indica el número exacto de sectores. Luego habilita la línea A20 por el puerto
+0x92, carga una GDT con segmentos planos de 4 GB, activa el modo protegido y copia el núcleo a 1 MB. El punto de
+entrada <code>_start</code> limpia la sección BSS, fija la pila y llama a <code>kmain()</code>, que inicializa los
+subsistemas en el orden de la Figura 2. Cada paso correcto se reporta con <code>[ OK ]</code>. Al terminar, el flujo
+de arranque se convierte en el <b>hilo ocioso</b>, que ejecuta <code>hlt</code> cuando no hay otro hilo listo.</p>
+<div class="diag">
+  <div class="dbox"><b>BIOS</b><span>MBR en 0x7C00</span></div><div class="darrow">→</div>
+  <div class="dbox"><b>Cargador</b><span>INT 13h, A20, GDT</span></div><div class="darrow">→</div>
+  <div class="dbox"><b>Modo protegido</b><span>CR0.PE = 1</span></div><div class="darrow">→</div>
+  <div class="dbox"><b>kmain()</b><span>IDT, PIC, PIT, memoria...</span></div><div class="darrow">→</div>
+  <div class="dbox"><b>Shell</b><span>proceso 1</span></div>
+</div>
+<p class="caption">Figura 2. Secuencia de arranque de MistiOS. Elaboración propia.</p>
+<figure><img src="img/01_arranque.png" style="width:13cm"></figure>
+<p class="caption">Figura 3. Pantalla de arranque en QEMU. Elaboración propia.</p>
+
+<h2>5.3. Interrupciones y cambio de contexto</h2>
+<p>Para cada uno de los 256 vectores, el archivo <code>entry.asm</code> genera mediante macros una rutina que apila
+un código de error y el número de interrupción. Todas continúan en <code>isr_common</code>, que guarda el estado
+completo de la CPU en la pila del hilo actual y llama a <code>isr_handler(struct regs*)</code>. Esta función
+<b>devuelve el puntero de pila con el que se debe continuar</b>. Si devuelve la pila de otro hilo, la instrucción
+<code>iret</code> final reanuda ese otro hilo: así se implementa el cambio de contexto, sin código especial para cada
+caso. El despachador distingue tres casos: excepciones (vectores 0 a 31), interrupciones de hardware (32 a 47, tras
+remapear el PIC) y llamadas al sistema (0x80). Si un proceso de usuario provoca una excepción, el núcleo lo termina
+en lugar de detenerse.</p>
+<div class="diag">
+  <div class="dbox"><b>Hilo A</b><span>ejecutando</span></div><div class="darrow">→</div>
+  <div class="dbox"><b>IRQ 0 (reloj)</b><span>guarda registros de A</span></div><div class="darrow">→</div>
+  <div class="dbox"><b>schedule()</b><span>elige B, carga su CR3</span></div><div class="darrow">→</div>
+  <div class="dbox"><b>iret</b><span>con la pila de B</span></div><div class="darrow">→</div>
+  <div class="dbox"><b>Hilo B</b><span>continúa</span></div>
+</div>
+<p class="caption">Figura 4. Cambio de contexto mediante el retorno de una interrupción. Elaboración propia.</p>
+
+<h2>5.4. Shell con comandos propios</h2>
+<p>La shell (<code>kernel/shell.c</code>) se ejecuta como el proceso 1, con la prioridad más alta. Mientras no hay
+teclas se bloquea sin consumir CPU. Lee una línea, la separa en argumentos (admite comillas) y busca el comando en
+una tabla. Ofrece historial con las flechas, limpieza de pantalla con Ctrl+L, redirección
+<code>echo texto &gt; archivo</code> y ejecución de programas escribiendo solo su nombre. La Tabla 3 resume sus
+44 comandos.</p>
+<table>
+  <tr><th>Categoría</th><th>Comandos</th></tr>
+  <tr><td>General</td><td>help, clear, echo, about, uptime, history, teclado, sleep, reboot, apagar</td></tr>
+  <tr><td>Procesos</td><td>ps, threads, pcb, progs, run, kill, nice</td></tr>
+  <tr><td>Planificación</td><td>sched, simsched, bench</td></tr>
+  <tr><td>Sincronización</td><td>race, prodcons, deadlock, detect, banker</td></tr>
+  <tr><td>Memoria</td><td>mem, vmap, pages, heap</td></tr>
+  <tr><td>Archivos</td><td>ls, cd, pwd, mkdir, touch, cat, write, rm, mv, cp, stat, tree, df</td></tr>
+  <tr><td>E/S</td><td>irq, date</td></tr>
+</table>
+<p class="caption">Tabla 3. Comandos de la shell por categoría. Elaboración propia.</p>
+
+<h2>5.5. Gestión de procesos y PCB</h2>
+<p>MistiOS separa los procesos, que son dueños de los recursos, de los hilos, que son las unidades de ejecución. La
+Tabla 4 resume ambos bloques de control, definidos en <code>process.h</code>.</p>
+<table>
+  <tr><th>PCB (process_t)</th><th>TCB (thread_t)</th></tr>
+  <tr><td>PID y PPID; estado (derivado del de sus hilos); nombre y prioridad; tipo (núcleo o usuario); directorio de
+      páginas (CR3); páginas usadas, límite y fallos de página; número de hilos; tiempo de CPU y de creación.</td>
+      <td>TID y proceso dueño; estado (LISTO, EJECUTANDO, BLOQUEADO, DURMIENDO, TERMINADO); contexto guardado
+      (ESP que apunta a EIP, EFLAGS y registros); pila de 16 KB; prioridad y quantum; cola de espera; mutex que posee
+      y mutex que espera.</td></tr>
+</table>
+<p class="caption">Tabla 4. Contenido del PCB y del TCB. Elaboración propia.</p>
+<p>Al crear un proceso se le asigna un PID y un directorio de páginas nuevo que comparte las entradas del núcleo.
+Luego se crea su hilo principal, cuya pila inicial se prepara <b>como si hubiera sido interrumpido</b>: contiene un
+marco con EFLAGS = 0x202, CS = 0x08 y EIP en <code>thread_trampoline</code>. Así, la primera vez que el planificador
+lo elige, el <code>iret</code> lo hace comenzar. Un hilo termina al volver de su función (llamada <code>exit</code>),
+con <code>kill</code>, o cuando el núcleo lo elimina por un acceso inválido o como víctima de un interbloqueo. Al
+terminar libera sus mutex y sale de las colas de espera. Cuando el proceso se queda sin hilos, se liberan sus marcos
+y su directorio de páginas. Las llamadas al sistema disponibles son <code>yield</code>, <code>write</code>,
+<code>sleep</code>, <code>exit</code>, <code>getpid</code> y <code>gettid</code>.</p>
+<figure><img src="img/03_procesos.png" style="width:13cm"></figure>
+<p class="caption">Figura 5. Tablas de procesos (ps) y de hilos (threads). Elaboración propia.</p>
+
+<h2>5.6. Planificación de CPU</h2>
+<p>El planificador es <b>apropiativo</b>. El temporizador PIT interrumpe 100 veces por segundo (cada tick dura
+10 ms) y en cada tick se despiertan los hilos dormidos cuyo plazo venció, se contabiliza el tiempo de CPU y se
+descuenta el quantum del hilo actual (5 ticks por defecto, configurable con <code>sched quantum</code>). Hay dos
+políticas que se pueden cambiar en ejecución:</p>
+<ul>
+  <li><b>Round Robin:</b> al agotarse el quantum se elige el siguiente hilo listo en orden circular.</li>
+  <li><b>Prioridades apropiativo (1 a 10):</b> se ejecuta el hilo listo de mayor prioridad y, entre iguales, se
+      aplica Round Robin. Si se vuelve listo un hilo de mayor prioridad, desaloja al actual.</li>
+</ul>
+<p>Al pasar a un hilo de otro proceso se carga su directorio de páginas en CR3. Para comparar algoritmos que
+necesitan conocer la duración de las ráfagas (SJF y SRTF), el comando <code>simsched</code> simula FCFS, SJF, SRTF,
+prioridades y Round Robin sobre una misma carga, dibuja el diagrama de Gantt y calcula los tiempos promedio.</p>
+<figure><img src="img/06_gantt_rr.png" style="width:13cm"></figure>
+<p class="caption">Figura 6. Diagrama de Gantt de Round Robin con quantum 2 generado por simsched. Elaboración propia.</p>
+
+<h2>5.7. Threads y sincronización</h2>
+<p>Los hilos de un mismo proceso comparten su directorio de páginas y, por tanto, su memoria. El programa
+<code>hilos</code> lo verifica: tres hilos escriben en la misma región y todos usan la misma página física. Como
+MistiOS se ejecuta en un solo procesador, las operaciones de sincronización son atómicas al realizarse con las
+interrupciones deshabilitadas. Si el recurso no está disponible, el hilo pasa a BLOQUEADO y entra en una cola FIFO,
+sin espera activa:</p>
+<ul>
+  <li><b>Mutex:</b> registra a su dueño y, al liberarse, entrega el candado directamente al primer hilo de la cola.
+      Cada hilo conoce los mutex que posee, lo que permite liberarlos si muere y construir el grafo de espera.</li>
+  <li><b>Semáforos contadores:</b> operaciones <code>sem_wait</code> (P) y <code>sem_signal</code> (V) con contador
+      y cola de espera.</li>
+</ul>
+<p>Para demostrarlo se incluyen tres comandos: <code>race</code> (dos hilos incrementan un contador compartido sin
+protección), <code>race mutex</code> (el mismo caso protegido con un mutex) y <code>prodcons</code>
+(productor-consumidor con un buffer de cuatro posiciones, los semáforos <i>vacíos</i> y <i>llenos</i>, y un mutex).</p>
+
+<h2>5.8. Gestión de memoria y paginación</h2>
+<p>El tamaño de la RAM se lee de la CMOS. Los marcos de 4 KB por encima de 4 MB se administran con un <b>mapa de
+bits</b>. El núcleo usa un heap de 2 MB con asignación <i>first-fit</i>, que divide bloques al asignar y fusiona los
+bloques libres vecinos al liberar. La paginación usa los dos niveles de x86. El núcleo se mapea con identidad en
+todos los espacios de direcciones, y la página 0 se deja sin mapear para detectar accesos a punteros nulos. Cada
+proceso de usuario tiene su <b>propio directorio de páginas</b> y una región privada a partir de la dirección
+virtual 0x40000000, con un límite de 64 páginas. Por ejemplo, la dirección 0x40002000 se traduce así:</p>
+<p class="formula">directorio = 0x40002000 &gt;&gt; 22 = 256 &nbsp;|&nbsp; tabla = (0x40002000 &gt;&gt; 12) &amp; 0x3FF = 2 &nbsp;|&nbsp; desplazamiento = 0x000</p>
+<p>Al crear un proceso no se le asigna ninguna página. El primer acceso a cada página produce un fallo de página: el
+manejador lee CR2 y, si la dirección pertenece a la región válida del proceso, asigna un marco libre, lo mapea y
+reintenta la instrucción (<b>paginación bajo demanda</b>). Si no pertenece, informa un <b>fallo de segmentación</b>
+y termina solo a ese proceso. Así, dos procesos pueden usar la misma dirección virtual y obtener marcos físicos
+distintos.</p>
+<figure><img src="img/10_memtest.png" style="width:13cm"></figure>
+<p class="caption">Figura 7. Paginación bajo demanda y traducción con vmap. Elaboración propia.</p>
+
+<h2>5.9. Manejo de E/S</h2>
+<table>
+  <tr><th>Dispositivo</th><th>Técnica</th><th>Detalle</th></tr>
+  <tr><td>Pantalla VGA 80×25</td><td>Memoria mapeada</td><td>Escritura en 0xB8000, colores, desplazamiento y cursor; conversión de UTF-8 a la página de códigos 437 para tildes y ñ.</td></tr>
+  <tr><td>Teclado PS/2</td><td>IRQ 1, puerto 0x60</td><td>Shift, Bloq Mayús, Ctrl, AltGr y flechas; distribución latinoamericana o estadounidense.</td></tr>
+  <tr><td>Puerto serie COM1</td><td>IRQ 4, UART 16550</td><td>Copia de la consola y entrada alternativa; permite las pruebas automatizadas.</td></tr>
+  <tr><td>Temporizador PIT</td><td>IRQ 0</td><td>100 Hz; base del planificador y de <code>sleep</code>.</td></tr>
+  <tr><td>Reloj RTC (CMOS)</td><td>Puertos 0x70/0x71</td><td>Fecha y hora del comando <code>date</code>, con conversión BCD.</td></tr>
+</table>
+<p class="caption">Tabla 5. Dispositivos de E/S implementados. Elaboración propia.</p>
+<p>La entrada está dirigida por interrupciones: el manejador deposita el carácter en un buffer circular de la
+terminal y despierta al hilo lector, que estaba bloqueado. El comando <code>irq</code> muestra cuántas
+interrupciones atendió cada dispositivo.</p>
+
+<h2>5.10. Sistema de archivos virtual</h2>
+<p>El VFS mantiene un árbol de hasta 128 nodos-i. Cada nodo guarda nombre, tipo, padre, primer hijo, siguiente
+hermano, tamaño, datos y tiempos de creación y modificación. Resuelve rutas absolutas y relativas, incluidas
+<code>.</code> y <code>..</code>. Detrás de una misma interfaz (<code>vfs_lookup</code>, <code>vfs_read</code>,
+<code>vfs_write</code>) hay tres tipos de nodo: <b>directorios</b> ordenados alfabéticamente; <b>archivos
+regulares</b> (ramfs), cuyo contenido vive en el heap; y <b>archivos virtuales</b> (procfs), como
+<code>/proc/meminfo</code>, <code>/proc/procesos</code>, <code>/proc/cpuinfo</code> e <code>/proc/interrupts</code>,
+que se generan al leerlos a partir del estado del núcleo. Las operaciones disponibles son crear, leer, escribir,
+copiar, mover, renombrar y borrar (sin permitir borrar directorios con contenido ni el directorio actual), además de
+<code>stat</code>, <code>tree</code> y <code>df</code>.</p>
+<figure><img src="img/15_archivos.png" style="width:13cm"></figure>
+<p class="caption">Figura 8. Operaciones sobre el sistema de archivos virtual. Elaboración propia.</p>
+
+<h2>5.11. Detección y gestión de deadlocks</h2>
+<p>En el grafo de espera existe una arista Ti → Tj cuando el hilo Ti espera un mutex cuyo dueño es Tj. Como cada
+hilo espera a lo sumo un mutex, basta seguir la cadena desde cada hilo bloqueado: si se vuelve al hilo inicial, hay
+un ciclo y, por tanto, un interbloqueo. Para la recuperación se elige como <b>víctima</b> al hilo del ciclo con menor
+prioridad (y, si hay empate, al más reciente); al terminarlo se liberan sus mutex y los demás continúan. La
+detección puede ejecutarse manualmente (<code>detect</code>, <code>detect recover</code>) o de forma automática
+mediante el hilo del núcleo <b>deadlockd</b>, que revisa el grafo cada segundo. El comando
+<code>deadlock n</code> crea entre 2 y 5 hilos que toman un recurso y piden el del siguiente, con lo que se cumplen
+las cuatro condiciones de Coffman. Como estrategia de evasión, <code>banker</code> implementa el algoritmo del
+banquero con 5 procesos y 3 tipos de recurso, y <code>banker req</code> evalúa solicitudes.</p>
+<figure><img src="img/12_deadlock.png" style="width:13cm"></figure>
+<p class="caption">Figura 9. Interbloqueo entre dos hilos y su grafo de espera. Elaboración propia.</p>
+
+<h1>6. Pruebas y resultados</h1>
+<p>MistiOS replica su consola en el puerto serie y también acepta comandos por él. Gracias a eso, las pruebas se
+ejecutan de forma automática: el script <code>tests/run_tests.sh</code> arranca el sistema en QEMU, envía 57
+comandos y verifica <b>39 resultados esperados</b> agrupados por componente. Las 39 pruebas fueron aprobadas. El
+detalle de las pruebas y de los siete experimentos está en el documento <i>Pruebas y experimentos</i>; la Tabla 6
+resume los resultados principales.</p>
+<table>
+  <tr><th>Experimento</th><th>Resultado principal</th></tr>
+  <tr><td>Algoritmos de planificación (simulador)</td><td>SRTF obtuvo la menor espera promedio (6,6) y Round Robin la mejor respuesta (2,8).</td></tr>
+  <tr><td>Planificador real: quantum y política</td><td>Con RR la CPU se reparte en 33 % para cada proceso; los cambios de contexto bajan de 304 (q = 1) a 19 (q = 20). Con prioridades, el proceso de prioridad 8 obtiene el 100 %.</td></tr>
+  <tr><td>Condición de carrera</td><td>Sin mutex se pierde entre el 34 % y el 46 % de los incrementos; con mutex el resultado es correcto, pero 11 veces más lento (convoy de bloqueo).</td></tr>
+  <tr><td>Paginación bajo demanda</td><td>12 fallos de página para 12 páginas, 16 marcos ocupados con dos procesos y todos se liberan al terminar.</td></tr>
+  <tr><td>Interbloqueos</td><td>Ciclos de 2, 3 y 5 hilos detectados y resueltos automáticamente en menos de un segundo.</td></tr>
+  <tr><td>Algoritmo del banquero</td><td>Secuencia segura &lt;P1, P3, P4, P0, P2&gt;, igual a la del libro de referencia.</td></tr>
+</table>
+<p class="caption">Tabla 6. Resumen de resultados experimentales. Elaboración propia.</p>
+
+<h1>7. Limitaciones</h1>
+<ul>
+  <li>Todo el código, incluidos los programas, se ejecuta en el anillo 0. El aislamiento entre procesos se basa en
+      espacios de direcciones separados para la región de usuario, no en privilegios de hardware.</li>
+  <li>Los programas están compilados dentro del núcleo; no existe un cargador de ejecutables.</li>
+  <li>El sistema de archivos reside en memoria, así que su contenido se pierde al apagar.</li>
+  <li>El planificador por prioridades estrictas puede causar inanición, y el sistema usa un solo procesador.</li>
+</ul>
+
+<h1>8. Conclusiones</h1>
+<ul>
+  <li>Se construyó un sistema operativo funcional que arranca desde un cargador propio e integra los nueve
+      componentes solicitados, todos observables desde la shell.</li>
+  <li>Implementar el cambio de contexto como el retorno de una interrupción hacia la pila de otro hilo muestra que un
+      proceso es, en esencia, un contexto de CPU guardado junto con los recursos registrados en su PCB.</li>
+  <li>La paginación bajo demanda y el aislamiento se comprobaron experimentalmente: la misma dirección virtual
+      corresponde a marcos físicos distintos y un acceso inválido termina solo al proceso que lo comete.</li>
+  <li>Los resultados coinciden con la teoría del curso: SRTF minimiza la espera, Round Robin la respuesta, el quantum
+      equilibra la respuesta con la sobrecarga, y las prioridades estrictas pueden dejar sin CPU a los procesos
+      menos prioritarios.</li>
+  <li>El grafo de espera permitió detectar y romper interbloqueos reales entre hilos, y el algoritmo del banquero
+      mostró cómo evitarlos antes de que ocurran.</li>
+</ul>
+
+<h1>9. Recomendaciones y trabajo futuro</h1>
+<ul>
+  <li>Ejecutar los programas en el anillo 3 mediante una TSS y segmentos de usuario.</li>
+  <li>Agregar un controlador ATA y un sistema de archivos en disco (por ejemplo, FAT12) para dar persistencia.</li>
+  <li>Implementar un cargador de ejecutables ELF y envejecimiento (<i>aging</i>) en el planificador por prioridades.</li>
+</ul>
+
+<h1>10. Referencias bibliográficas</h1>
+<div class="ref">
+<p>[1] A. Silberschatz, P. B. Galvin y G. Gagne, <i>Operating System Concepts</i>, 10.ª ed. Hoboken, NJ, EE. UU.: Wiley, 2018.</p>
+<p>[2] A. S. Tanenbaum y H. Bos, <i>Modern Operating Systems</i>, 4.ª ed. Boston, MA, EE. UU.: Pearson, 2015.</p>
+<p>[3] OSDev Wiki, “Bootloader”, “Interrupt Descriptor Table”, “8259 PIC” y “Serial Ports”. [En línea]. Disponible en: https://wiki.osdev.org.</p>
+<p>[4] Intel Corporation, <i>Intel 64 and IA-32 Architectures Software Developer’s Manual, Vol. 3A: System Programming Guide</i>. [En línea]. Disponible en: https://www.intel.com/sdm.</p>
+<p>[5] The Linux Kernel Documentation, “The /proc Filesystem”. [En línea]. Disponible en: https://docs.kernel.org/filesystems/proc.html.</p>
+<p>[6] R. H. Arpaci-Dusseau y A. C. Arpaci-Dusseau, <i>Operating Systems: Three Easy Pieces</i>, versión 1.10, 2023. [En línea]. Disponible en: https://pages.cs.wisc.edu/~remzi/OSTEP/.</p>
+<p>[7] QEMU Project, “QEMU System Emulation User’s Guide”. [En línea]. Disponible en: https://www.qemu.org/docs/master/.</p>
+</div>
+
+<h1>11. Anexos</h1>
+<h2>Anexo A. Estructura del repositorio</h2>
+<pre>boot/boot.asm        Cargador de arranque (MBR, 512 bytes)
+kernel/entry.asm     Entrada del núcleo, rutinas de interrupción y cambio de contexto
+kernel/kernel.c      kmain: secuencia de inicialización
+kernel/interrupts.c  GDT, IDT, PIC y despachador de interrupciones
+kernel/process.c     PCB/TCB, planificador y llamadas al sistema
+kernel/sync.c        Mutex y semáforos
+kernel/deadlock.c    Grafo de espera, recuperación y algoritmo del banquero
+kernel/memory.c      Marcos físicos, paginación bajo demanda y heap
+kernel/vfs.c         Sistema de archivos virtual (ramfs + procfs)
+kernel/console.c, keyboard.c, serial.c, timer.c, tty.c   Controladores de E/S
+kernel/schedsim.c    Simulador de algoritmos de planificación
+kernel/programs.c    Programas de ejemplo y demostraciones
+kernel/shell.c       Intérprete de comandos
+tests/               Pruebas automatizadas y experimentos</pre>
+<h2>Anexo B. Compilación y ejecución</h2>
+<p>El código está disponible en https://github.com/usiel33/MistiOS. En Linux o WSL con <code>gcc</code>,
+<code>nasm</code>, <code>make</code> y <code>qemu-system-x86</code> instalados, se ejecutan los siguientes comandos:</p>
+<pre>git clone https://github.com/usiel33/MistiOS.git
+cd MistiOS
+make            # compila y genera build/os.img
+make run        # ejecuta MistiOS en QEMU
+make test       # ejecuta las 39 pruebas automatizadas</pre>
+<p>El procedimiento completo se describe en el <i>Manual de instalación y uso</i>.</p>
+</body>
+</html>

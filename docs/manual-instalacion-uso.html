@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de instalación y uso - MistiOS</title>
+<link rel="stylesheet" href="informe.css">
+</head>
+<body>
+
+<div class="portada">
+  <img class="sello" src="img/sello-unsa.png">
+  <div class="vl r1"></div><div class="vl b"></div><div class="vl r2"></div>
+  <div class="uni">UNIVERSIDAD NACIONAL<br>DE SAN AGUSTÍN</div>
+  <div class="hl a"></div><div class="hl b"></div>
+  <div class="fac">FACULTAD DE INGENIERÍA DE PRODUCCIÓN<br>Y SERVICIOS</div>
+  <div class="hl c"></div>
+  <div class="curso">SISTEMAS OPERATIVOS</div>
+  <div class="hl d"></div>
+  <div class="datos">
+    <div class="k">DOCENTE:</div>
+    <div>ING. NORMAN PATRICK HARVEY ARCE</div>
+    <div class="k">CURSO:</div>
+    <div>SISTEMAS OPERATIVOS</div>
+    <div class="t">PROYECTO FINAL: MISTIOS<br><span style="font-size:13pt">MANUAL DE INSTALACIÓN Y USO</span></div>
+    <div class="k">CARRERA:</div>
+    <div>ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS</div>
+    <div class="k" style="margin-top:22pt">INTEGRANTES:</div>
+    <ul>
+      <li>LLAVE AGUILAR, JAFET MARTIN</li>
+      <li>QUISPE PUMA, USIEL SURIEL</li>
+    </ul>
+    <div class="lugar">AREQUIPA - PERÚ</div>
+    <div style="margin-top:10pt">2026</div>
+  </div>
+</div>
+<h1>1. Requisitos</h1>
+<table>
+  <tr><th>Elemento</th><th>Requisito</th></tr>
+  <tr><td>Sistema anfitrión</td><td>Windows 10/11 con WSL 2 (Ubuntu), o cualquier Linux (Ubuntu/Debian recomendados)</td></tr>
+  <tr><td>Hardware</td><td>Cualquier PC x86-64; MistiOS usa 32 MB de RAM en la máquina virtual</td></tr>
+  <tr><td>Herramientas</td><td><code>gcc</code> (con soporte <code>-m32</code>), <code>make</code>, <code>nasm</code>, <code>qemu-system-x86</code>, <code>git</code></td></tr>
+</table>
+<p>Si solo se quiere <b>ejecutar</b> el sistema, sin compilarlo, basta con QEMU y la imagen <code>os.img</code>
+(ver la sección 4).</p>
+
+<h1>2. Instalación de las herramientas</h1>
+<h2>2.1. En Windows (con WSL)</h2>
+<ol>
+  <li>Abrir PowerShell como administrador e instalar WSL con Ubuntu (después, reiniciar):
+<pre>wsl --install -d Ubuntu</pre></li>
+  <li>Abrir "Ubuntu" desde el menú Inicio, crear el usuario y luego instalar los paquetes:
+<pre>sudo apt update
+sudo apt install -y build-essential nasm qemu-system-x86 git</pre></li>
+</ol>
+<p>Windows 11 incluye WSLg, así que la ventana de QEMU se abre directamente desde Ubuntu.</p>
+<h2>2.2. En Linux (Ubuntu / Debian)</h2>
+<pre>sudo apt update
+sudo apt install -y build-essential nasm qemu-system-x86 git</pre>
+
+<h1>3. Obtener el código y compilar</h1>
+<pre>git clone https://github.com/usiel33/MistiOS.git
+cd MistiOS
+make</pre>
+<p>Si la compilación es correcta, al final aparece el mensaje <code>Imagen lista: build/os.img</code>. El Makefile hace
+lo siguiente:</p>
+<ol>
+  <li>Compila cada archivo <code>kernel/*.c</code> con <code>gcc -m32 -ffreestanding</code> y ensambla
+      <code>kernel/entry.asm</code> con NASM.</li>
+  <li>Enlaza el kernel en la dirección 1 MB con <code>kernel/linker.ld</code> y lo convierte a binario plano.</li>
+  <li>Ensambla el bootloader, indicándole cuántos sectores ocupa el kernel.</li>
+  <li>Concatena bootloader + kernel en la imagen de disco <code>build/os.img</code> (1 MB).</li>
+</ol>
+<table>
+  <tr><th>Comando</th><th>Acción</th></tr>
+  <tr><td><code>make</code></td><td>Compila y genera <code>build/os.img</code></td></tr>
+  <tr><td><code>make run</code></td><td>Ejecuta en QEMU con ventana. La terminal también funciona como consola (puerto serie).</td></tr>
+  <tr><td><code>make run-nox</code></td><td>Ejecuta solo en la terminal, sin ventana. Para salir: <b>Ctrl+A</b> y luego <b>X</b>.</td></tr>
+  <tr><td><code>make test</code></td><td>Ejecuta las 39 pruebas automáticas</td></tr>
+  <tr><td><code>bash tests/experimentos.sh</code></td><td>Ejecuta los experimentos y guarda su salida</td></tr>
+  <tr><td><code>make clean</code></td><td>Borra los archivos generados</td></tr>
+</table>
+
+<h1>4. Ejecutar sin compilar (QEMU para Windows)</h1>
+<ol>
+  <li>Descargar e instalar QEMU para Windows desde <code>https://qemu.weilnetz.de/w64/</code>.</li>
+  <li>Abrir PowerShell en la carpeta donde está <code>os.img</code> y ejecutar:
+<pre>&amp; "C:\Program Files\qemu\qemu-system-i386.exe" -drive format=raw,file=os.img -m 32 -rtc base=localtime</pre></li>
+</ol>
+
+<h1>5. Primer arranque</h1>
+<p>Al iniciar, primero se ven los mensajes del bootloader (<i>Cargando kernel... OK</i>) y luego la inicialización
+del kernel, con una línea <code>[ OK ]</code> por subsistema. Al final aparece el indicador de la shell:</p>
+<pre>misti:/$ _</pre>
+<figure><img src="img/01_arranque.png"><figcaption>Pantalla de arranque.</figcaption></figure>
+<div class="note"><b>Teclado:</b> por defecto se usa la distribución <b>latinoamericana</b>. Si los símbolos no
+coinciden con los de su teclado, escriba <code>teclado us</code> (o <code>teclado la</code> para volver). Para
+escribir <code>/</code> en la distribución latinoamericana se usa <b>Shift + 7</b>. Las flechas ↑ y ↓ recorren el
+historial de comandos y <b>Ctrl+L</b> limpia la pantalla.</div>
+
+<h1>6. Guía de comandos</h1>
+<p>Escriba <code>help</code> para ver todos los comandos y <code>help &lt;comando&gt;</code> para ver el detalle de
+uno.</p>
+<h2>6.1. General</h2>
+<table>
+  <tr><th>Comando</th><th>Descripción</th><th>Ejemplo</th></tr>
+  <tr><td>help [cmd]</td><td>Ayuda general o de un comando</td><td><code>help run</code></td></tr>
+  <tr><td>clear</td><td>Limpia la pantalla</td><td><code>clear</code></td></tr>
+  <tr><td>echo</td><td>Imprime texto o lo guarda en un archivo con &gt; o &gt;&gt;</td><td><code>echo hola &gt; a.txt</code></td></tr>
+  <tr><td>about / uptime</td><td>Información del sistema; tiempo encendido y uso de CPU</td><td><code>uptime</code></td></tr>
+  <tr><td>history</td><td>Historial de comandos</td><td><code>history</code></td></tr>
+  <tr><td>teclado</td><td>Distribución del teclado</td><td><code>teclado us</code></td></tr>
+  <tr><td>sleep</td><td>Pausa la shell</td><td><code>sleep 1000</code></td></tr>
+  <tr><td>reboot / apagar</td><td>Reinicia o apaga la máquina virtual</td><td><code>apagar</code></td></tr>
+</table>
+<h2>6.2. Procesos</h2>
+<table>
+  <tr><th>Comando</th><th>Descripción</th><th>Ejemplo</th></tr>
+  <tr><td>progs</td><td>Lista los programas ejecutables</td><td><code>progs</code></td></tr>
+  <tr><td>run &lt;prog&gt; [arg] [prio]</td><td>Crea un proceso (prioridad 1–10, por defecto 5)</td><td><code>run contador 5 8</code></td></tr>
+  <tr><td>ps</td><td>Tabla de procesos (PID, PPID, estado, prioridad, hilos, CPU, páginas)</td><td><code>ps</code></td></tr>
+  <tr><td>threads</td><td>Tabla de hilos y en qué está esperando cada uno</td><td><code>threads</code></td></tr>
+  <tr><td>pcb &lt;pid&gt;</td><td>PCB completo y contexto guardado (EIP, registros)</td><td><code>pcb 2</code></td></tr>
+  <tr><td>kill &lt;pid&gt;</td><td>Termina un proceso</td><td><code>kill 3</code></td></tr>
+  <tr><td>nice &lt;pid&gt; &lt;prio&gt;</td><td>Cambia la prioridad</td><td><code>nice 3 9</code></td></tr>
+</table>
+<p>Programas disponibles: <b>hola</b> (saludo), <b>contador [n]</b> (cuenta cada segundo), <b>cpu [s]</b> (uso
+intensivo de CPU), <b>memtest [páginas]</b> (paginación bajo demanda), <b>segv</b> (acceso ilegal a memoria) e
+<b>hilos [2-4]</b> (proceso con varios hilos). También se pueden ejecutar escribiendo solo su nombre, por ejemplo
+<code>hola</code>.</p>
+<h2>6.3. Planificación</h2>
+<table>
+  <tr><th>Comando</th><th>Descripción</th><th>Ejemplo</th></tr>
+  <tr><td>sched</td><td>Muestra o cambia la política real: <code>rr</code>, <code>prio</code>, <code>quantum n</code></td><td><code>sched prio</code></td></tr>
+  <tr><td>simsched [alg] [q]</td><td>Simula FCFS, SJF, SRTF, Prioridad y RR. Sin argumentos muestra la comparación.</td><td><code>simsched rr 3</code></td></tr>
+  <tr><td>bench [s]</td><td>Ejecuta 3 procesos intensivos (prioridades 2, 5 y 8) y mide su reparto de CPU</td><td><code>bench 3</code></td></tr>
+</table>
+<h2>6.4. Sincronización y deadlocks</h2>
+<table>
+  <tr><th>Comando</th><th>Descripción</th><th>Ejemplo</th></tr>
+  <tr><td>race [mutex] [n]</td><td>Dos hilos incrementan un contador compartido, sin o con mutex</td><td><code>race</code>, <code>race mutex</code></td></tr>
+  <tr><td>prodcons [n]</td><td>Productor-consumidor con semáforos</td><td><code>prodcons 10</code></td></tr>
+  <tr><td>deadlock [n]</td><td>Provoca un deadlock circular con n hilos (2–5)</td><td><code>deadlock 3</code></td></tr>
+  <tr><td>detect</td><td>Muestra el grafo de espera y detecta ciclos</td><td><code>detect</code></td></tr>
+  <tr><td>detect recover</td><td>Detecta y termina a una víctima para romper el ciclo</td><td><code>detect recover</code></td></tr>
+  <tr><td>detect auto on|off</td><td>Activa el demonio que resuelve los deadlocks solo</td><td><code>detect auto on</code></td></tr>
+  <tr><td>banker</td><td>Algoritmo del banquero; <code>req p a b c</code> evalúa una solicitud</td><td><code>banker req 1 1 0 2</code></td></tr>
+</table>
+<h2>6.5. Memoria</h2>
+<table>
+  <tr><th>Comando</th><th>Descripción</th><th>Ejemplo</th></tr>
+  <tr><td>mem [mapa]</td><td>Memoria física, marcos, heap y paginación; <code>mapa</code> dibuja el mapa de bits</td><td><code>mem mapa</code></td></tr>
+  <tr><td>pages &lt;pid&gt;</td><td>Páginas virtuales mapeadas de un proceso</td><td><code>pages 4</code></td></tr>
+  <tr><td>vmap &lt;pid&gt; &lt;dir&gt;</td><td>Traduce una dirección virtual a física paso a paso</td><td><code>vmap 4 0x40001000</code></td></tr>
+  <tr><td>heap [test]</td><td>Estado del heap del kernel y demostración de kmalloc/kfree</td><td><code>heap test</code></td></tr>
+</table>
+<h2>6.6. Sistema de archivos</h2>
+<table>
+  <tr><th>Comando</th><th>Descripción</th><th>Ejemplo</th></tr>
+  <tr><td>ls / cd / pwd</td><td>Listar, cambiar de directorio y mostrar el directorio actual</td><td><code>cd /home</code></td></tr>
+  <tr><td>mkdir / touch</td><td>Crear un directorio o un archivo vacío</td><td><code>mkdir docs</code></td></tr>
+  <tr><td>write &lt;arch&gt; &lt;texto&gt;</td><td>Escribir (sobrescribe) un archivo</td><td><code>write a.txt Hola</code></td></tr>
+  <tr><td>cat</td><td>Mostrar archivos (también los de /proc)</td><td><code>cat /proc/meminfo</code></td></tr>
+  <tr><td>cp / mv / rm</td><td>Copiar, mover o renombrar, y borrar</td><td><code>mv a.txt /tmp</code></td></tr>
+  <tr><td>stat / tree / df</td><td>Información del inodo, árbol de directorios y uso del sistema</td><td><code>tree</code></td></tr>
+</table>
+<p>Archivos virtuales de <code>/proc</code>: <code>meminfo</code>, <code>procesos</code>, <code>cpuinfo</code>,
+<code>interrupts</code>, <code>uptime</code> y <code>version</code>. Los archivos viven en memoria y se pierden al
+apagar.</p>
+<h2>6.7. Entrada/Salida</h2>
+<table>
+  <tr><th>Comando</th><th>Descripción</th></tr>
+  <tr><td>irq</td><td>Interrupciones atendidas por dispositivo, excepciones, llamadas al sistema y cambios de contexto</td></tr>
+  <tr><td>date</td><td>Fecha y hora leídas del reloj CMOS (RTC)</td></tr>
+</table>
+
+<h1>7. Recorrido de demostración sugerido</h1>
+<pre>help
+run contador 5          # proceso en segundo plano
+run cpu 10 3
+ps                      # PCB de cada proceso
+threads
+pcb 3
+simsched                # comparación de algoritmos
+simsched rr 2           # diagrama de Gantt
+bench 2                 # Round Robin: reparto equitativo
+sched prio
+bench 2                 # Prioridades: el de prioridad alta acapara la CPU
+sched rr
+race                    # condición de carrera
+race mutex              # corregida con mutex
+prodcons
+run memtest 5           # paginación bajo demanda
+pages &lt;pid&gt;
+vmap &lt;pid&gt; 0x40002000
+run segv                # el kernel termina al proceso
+mem mapa
+deadlock
+detect
+detect recover
+banker
+mkdir /home/demo
+write /home/demo/a.txt Hola
+cat /home/demo/a.txt
+tree
+cat /proc/meminfo
+irq
+apagar</pre>
+
+<h1>8. Solución de problemas</h1>
+<table>
+  <tr><th>Problema</th><th>Solución</th></tr>
+  <tr><td><code>nasm: command not found</code> o <code>qemu-system-i386: not found</code></td><td>Instalar los paquetes de la sección 2.</td></tr>
+  <tr><td>Errores de <code>gcc</code> con <code>-m32</code></td><td>Instalar <code>gcc-multilib</code>: <code>sudo apt install gcc-multilib</code>.</td></tr>
+  <tr><td>No se abre la ventana de QEMU en WSL</td><td>Actualizar WSL (<code>wsl --update</code>) o usar <code>make run-nox</code>.</td></tr>
+  <tr><td>Los símbolos del teclado no coinciden</td><td>Cambiar con <code>teclado us</code> o <code>teclado la</code>.</td></tr>
+  <tr><td>El texto de varios procesos se mezcla</td><td>Es normal: los procesos corren en segundo plano y escriben en la misma consola.</td></tr>
+  <tr><td>"KERNEL PANIC"</td><td>Un error grave dentro del kernel. Reiniciar con <code>make run</code>.</td></tr>
+</table>
+</body>
+</html>

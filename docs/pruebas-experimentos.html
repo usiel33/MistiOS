@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pruebas y experimentos - MistiOS</title>
+<link rel="stylesheet" href="informe.css">
+</head>
+<body>
+
+<div class="portada">
+  <img class="sello" src="img/sello-unsa.png">
+  <div class="vl r1"></div><div class="vl b"></div><div class="vl r2"></div>
+  <div class="uni">UNIVERSIDAD NACIONAL<br>DE SAN AGUSTÍN</div>
+  <div class="hl a"></div><div class="hl b"></div>
+  <div class="fac">FACULTAD DE INGENIERÍA DE PRODUCCIÓN<br>Y SERVICIOS</div>
+  <div class="hl c"></div>
+  <div class="curso">SISTEMAS OPERATIVOS</div>
+  <div class="hl d"></div>
+  <div class="datos">
+    <div class="k">DOCENTE:</div>
+    <div>ING. NORMAN PATRICK HARVEY ARCE</div>
+    <div class="k">CURSO:</div>
+    <div>SISTEMAS OPERATIVOS</div>
+    <div class="t">PROYECTO FINAL: MISTIOS<br><span style="font-size:13pt">PRUEBAS Y EXPERIMENTOS</span></div>
+    <div class="k">CARRERA:</div>
+    <div>ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS</div>
+    <div class="k" style="margin-top:22pt">INTEGRANTES:</div>
+    <ul>
+      <li>LLAVE AGUILAR, JAFET MARTIN</li>
+      <li>QUISPE PUMA, USIEL SURIEL</li>
+    </ul>
+    <div class="lugar">AREQUIPA - PERÚ</div>
+    <div style="margin-top:10pt">2026</div>
+  </div>
+</div>
+<h1>1. Metodología</h1>
+<p>Todas las pruebas se ejecutan sobre la imagen real del sistema (<code>build/os.img</code>) en QEMU
+(<code>qemu-system-i386</code>, 32 MB de RAM, sin aceleración por hardware), con Windows 11 + WSL (Ubuntu) como
+anfitrión. Como MistiOS replica su consola en el puerto serie COM1 y también acepta comandos por él, las pruebas
+son <b>automáticas y reproducibles</b>:</p>
+<ul>
+  <li><code>tests/run_tests.sh</code> (<code>make test</code>): arranca el sistema, envía 57 comandos y verifica
+      <b>39 resultados esperados</b> agrupados en los 9 componentes. La salida completa queda en
+      <code>tests/salida_pruebas.log</code>.</li>
+  <li><code>tests/experimentos.sh</code>: ejecuta los experimentos con distintas configuraciones (quantum,
+      política, número de hilos). La salida queda en <code>tests/salida_experimentos.log</code>.</li>
+  <li><code>docs/capturas.py</code>: genera las capturas de la pantalla VGA mediante el monitor de QEMU.</li>
+</ul>
+<p>Los tiempos se miden en <i>ticks</i> del PIT (1 tick = 10 ms). Como QEMU emula la CPU, los valores absolutos de
+tiempo dependen del equipo anfitrión; lo que importa son las proporciones entre configuraciones.</p>
+
+<h1>2. Pruebas funcionales</h1>
+<p>Resultado: <span class="ok">39 de 39 pruebas aprobadas</span>.</p>
+<table>
+  <tr><th>#</th><th>Componente</th><th>Prueba</th><th>Resultado esperado (verificado en la salida)</th><th>Estado</th></tr>
+  <tr><td>1</td><td rowspan="5">Arranque y kernel</td><td>Bootloader carga el kernel</td><td>"Cargando kernel.... OK"</td><td class="ok">PASA</td></tr>
+  <tr><td>2</td><td>GDT</td><td>"[ OK ] GDT"</td><td class="ok">PASA</td></tr>
+  <tr><td>3</td><td>IDT</td><td>"[ OK ] IDT"</td><td class="ok">PASA</td></tr>
+  <tr><td>4</td><td>Paginación activa</td><td>"[ OK ] Paginación activada"</td><td class="ok">PASA</td></tr>
+  <tr><td>5</td><td>Shell como proceso 1</td><td>"Shell iniciada como proceso 1"</td><td class="ok">PASA</td></tr>
+  <tr><td>6</td><td rowspan="3">Shell</td><td>help</td><td>Lista de comandos por categoría</td><td class="ok">PASA</td></tr>
+  <tr><td>7</td><td>Comando inexistente</td><td>"noexiste: comando no encontrado"</td><td class="ok">PASA</td></tr>
+  <tr><td>8</td><td>date</td><td>Fecha leída del RTC</td><td class="ok">PASA</td></tr>
+  <tr><td>9</td><td rowspan="4">Procesos y PCB</td><td>ps</td><td>Tabla con PID, PPID, estado, prioridad...</td><td class="ok">PASA</td></tr>
+  <tr><td>10</td><td>run hola</td><td>"Proceso 'hola' creado: PID n"</td><td class="ok">PASA</td></tr>
+  <tr><td>11</td><td>Llamada al sistema write</td><td>El proceso imprime su saludo vía int 0x80</td><td class="ok">PASA</td></tr>
+  <tr><td>12</td><td>kill 1</td><td>Rechazado: no se puede matar a la shell</td><td class="ok">PASA</td></tr>
+  <tr><td>13</td><td rowspan="4">Planificación</td><td>simsched</td><td>Compara 5 algoritmos y elige el mejor</td><td class="ok">PASA</td></tr>
+  <tr><td>14</td><td>simsched rr 2</td><td>Diagrama de Gantt</td><td class="ok">PASA</td></tr>
+  <tr><td>15</td><td>bench (RR)</td><td>Experimento con Round Robin</td><td class="ok">PASA</td></tr>
+  <tr><td>16</td><td>bench (prioridades)</td><td>Experimento con prioridades</td><td class="ok">PASA</td></tr>
+  <tr><td>17</td><td rowspan="4">Hilos y sincronización</td><td>race (sin mutex)</td><td>"INCORRECTO (n incrementos perdidos)"</td><td class="ok">PASA</td></tr>
+  <tr><td>18</td><td>race mutex</td><td>Resultado correcto</td><td class="ok">PASA</td></tr>
+  <tr><td>19</td><td>run hilos 3</td><td>Los hilos comparten la misma página física</td><td class="ok">PASA</td></tr>
+  <tr><td>20</td><td>prodcons 8</td><td>8 producidos y 8 consumidos</td><td class="ok">PASA</td></tr>
+  <tr><td>21</td><td rowspan="5">Memoria y paginación</td><td>run memtest</td><td>"fallo de pagina: marco asignado"</td><td class="ok">PASA</td></tr>
+  <tr><td>22</td><td>vmap (mapeada)</td><td>"Dirección física = 0x..."</td><td class="ok">PASA</td></tr>
+  <tr><td>23</td><td>vmap (no mapeada)</td><td>"No mapeada: un acceso provocaría un fallo de página"</td><td class="ok">PASA</td></tr>
+  <tr><td>24</td><td>run segv</td><td>"Fallo de segmentacion" y el proceso termina</td><td class="ok">PASA</td></tr>
+  <tr><td>25</td><td>heap test</td><td>Los bloques libres se fusionan</td><td class="ok">PASA</td></tr>
+  <tr><td>26</td><td rowspan="2">E/S</td><td>irq</td><td>Contadores del PIT, teclado y COM1</td><td class="ok">PASA</td></tr>
+  <tr><td>27</td><td>Entrada por COM1</td><td>Caracteres recibidos contabilizados</td><td class="ok">PASA</td></tr>
+  <tr><td>28</td><td rowspan="5">Sistema de archivos</td><td>write, echo &gt;&gt;, cat</td><td>El archivo contiene las dos líneas</td><td class="ok">PASA</td></tr>
+  <tr><td>29</td><td>cp y mv a otro directorio</td><td>"movido.txt" aparece en /tmp</td><td class="ok">PASA</td></tr>
+  <tr><td>30</td><td>rm de un directorio con contenido</td><td>"el directorio no está vacío"</td><td class="ok">PASA</td></tr>
+  <tr><td>31</td><td>cat /proc/meminfo</td><td>Contenido generado (MarcosLibres...)</td><td class="ok">PASA</td></tr>
+  <tr><td>32</td><td>df</td><td>Inodos y bytes usados</td><td class="ok">PASA</td></tr>
+  <tr><td>33</td><td rowspan="7">Deadlocks</td><td>detect</td><td>"DEADLOCK detectado! Ciclo: ..."</td><td class="ok">PASA</td></tr>
+  <tr><td>34</td><td>detect recover</td><td>Se termina a una víctima</td><td class="ok">PASA</td></tr>
+  <tr><td>35</td><td>Sobreviviente</td><td>"obtuvo R1 y R2 -> trabaja y termina"</td><td class="ok">PASA</td></tr>
+  <tr><td>36</td><td>deadlockd automático</td><td>"[deadlockd] Deadlock detectado..."</td><td class="ok">PASA</td></tr>
+  <tr><td>37</td><td>banker</td><td>Secuencia segura &lt;P1, P3, P4, P0, P2&gt;</td><td class="ok">PASA</td></tr>
+  <tr><td>38</td><td>banker req 1 1 0 2</td><td>Solicitud concedida</td><td class="ok">PASA</td></tr>
+  <tr><td>39</td><td>banker req 0 0 2 0</td><td>Solicitud denegada (estado inseguro)</td><td class="ok">PASA</td></tr>
+</table>
+<p><b>Pruebas de robustez</b> incluidas: un proceso que escribe fuera de su región de memoria es terminado sin afectar
+al sistema (prueba 24); la shell rechaza argumentos inválidos (prioridades fuera de 1–10, PID inexistentes); no se
+puede borrar un directorio con contenido, el directorio actual ni los archivos de <code>/proc</code>.</p>
+
+<h1>3. Experimento 1 — Comparación de algoritmos de planificación</h1>
+<p><b>Objetivo:</b> comparar FCFS, SJF, SRTF, Prioridad (no apropiativo) y Round Robin con la misma carga.
+<b>Comando:</b> <code>simsched</code> y <code>simsched &lt;alg&gt;</code>.</p>
+<table>
+  <tr><th>Proceso</th><th>Llegada</th><th>Ráfaga</th><th>Prioridad (mayor = más importante)</th></tr>
+  <tr><td>P1</td><td>0</td><td>8</td><td>2</td></tr>
+  <tr><td>P2</td><td>1</td><td>4</td><td>4</td></tr>
+  <tr><td>P3</td><td>2</td><td>9</td><td>1</td></tr>
+  <tr><td>P4</td><td>3</td><td>5</td><td>3</td></tr>
+  <tr><td>P5</td><td>4</td><td>2</td><td>5</td></tr>
+</table>
+<table>
+  <tr><th>Algoritmo</th><th>Espera promedio</th><th>Retorno promedio</th><th>Respuesta promedio</th><th>Despachos</th></tr>
+  <tr><td>FCFS</td><td>11,40</td><td>17,00</td><td>11,40</td><td>5</td></tr>
+  <tr><td>SJF</td><td>8,20</td><td>13,80</td><td>8,20</td><td>5</td></tr>
+  <tr><td><b>SRTF</b></td><td><b>6,60</b></td><td><b>12,20</b></td><td>4,40</td><td>6</td></tr>
+  <tr><td>Prioridad</td><td>8,20</td><td>13,80</td><td>8,20</td><td>5</td></tr>
+  <tr><td>Round Robin (q=2)</td><td>13,00</td><td>18,60</td><td><b>2,80</b></td><td>15</td></tr>
+</table>
+<figure><img src="img/05_simsched.png"><figcaption>Salida de simsched en MistiOS.</figcaption></figure>
+<p><b>Análisis:</b></p>
+<ul>
+  <li><b>SRTF</b> obtiene el menor tiempo de espera y de retorno, como predice la teoría: es óptimo en espera
+      promedio porque siempre atiende al trabajo con menor tiempo restante. Su desventaja es que necesita conocer
+      las ráfagas de antemano, lo cual no es realista.</li>
+  <li><b>FCFS</b> sufre el <i>efecto convoy</i>: P5, con ráfaga 2, debe esperar a que terminen los procesos
+      largos.</li>
+  <li><b>Round Robin</b> tiene la peor espera promedio, pero la <b>mejor respuesta</b> (2,8): todos los procesos
+      empiezan pronto, que es lo que importa en un sistema interactivo. A cambio, hace 3 veces más despachos
+      (cambios de contexto).</li>
+  <li>Con esta carga, Prioridad coincide con SJF porque los procesos cortos tienen las prioridades altas.</li>
+</ul>
+<figure><img src="img/06_gantt_rr.png"><figcaption>Diagrama de Gantt de Round Robin con quantum 2.</figcaption></figure>
+
+<h1>4. Experimento 2 — Planificador real: quantum y política</h1>
+<p><b>Objetivo:</b> medir en el kernel real el reparto de CPU y el costo en cambios de contexto. <b>Comando:</b>
+<code>bench 3</code>, que ejecuta durante 3 s tres procesos intensivos en CPU con prioridades 2, 5 y 8.</p>
+<table>
+  <tr><th>Política</th><th>Quantum</th><th>cpu_baja (p=2)</th><th>cpu_media (p=5)</th><th>cpu_alta (p=8)</th><th>Cambios de contexto en 3 s</th></tr>
+  <tr><td>Round Robin</td><td>1 tick (10 ms)</td><td>33 %</td><td>33 %</td><td>33 %</td><td>304</td></tr>
+  <tr><td>Round Robin</td><td>5 ticks (50 ms)</td><td>33 %</td><td>33 %</td><td>33 %</td><td>64</td></tr>
+  <tr><td>Round Robin</td><td>20 ticks (200 ms)</td><td>33 %</td><td>33 %</td><td>33 %</td><td>19</td></tr>
+  <tr><td>Prioridades</td><td>5 ticks</td><td>0 %</td><td>0 %</td><td>100 %</td><td>8</td></tr>
+</table>
+<figure><img src="img/07_bench.png"><figcaption>bench con Round Robin y con prioridades.</figcaption></figure>
+<p><b>Análisis:</b></p>
+<ul>
+  <li>Round Robin reparte la CPU de forma <b>exactamente equitativa</b> (100 ticks cada uno), sin importar la
+      prioridad.</li>
+  <li>Los cambios de contexto son <b>inversamente proporcionales al quantum</b>: 304 → 64 → 19. Un quantum pequeño
+      da mejor respuesta, pero más sobrecarga; uno grande reduce la sobrecarga y se acerca a FCFS.</li>
+  <li>Con prioridades apropiativas, el proceso de prioridad 8 acapara el 100 % de la CPU y los demás sufren
+      <b>inanición</b> mientras él siga listo. Esto justifica técnicas como el envejecimiento (<i>aging</i>).</li>
+</ul>
+
+<h1>5. Experimento 3 — Condición de carrera y costo de la sincronización</h1>
+<p><b>Objetivo:</b> mostrar que <code>contador++</code> no es atómico y medir el costo del mutex.
+<b>Comando:</b> <code>race</code> (2 hilos × 1 500 000 incrementos) con distintos quantum, y <code>race mutex</code>.</p>
+<table>
+  <tr><th>Configuración</th><th>Esperado</th><th>Obtenido</th><th>Incrementos perdidos</th><th>Tiempo</th><th>Cambios de contexto</th></tr>
+  <tr><td>Sin mutex, quantum 1</td><td>3 000 000</td><td>1 606 467</td><td class="bad">1 393 533 (46 %)</td><td>300 ms</td><td>33</td></tr>
+  <tr><td>Sin mutex, quantum 5</td><td>3 000 000</td><td>1 968 034</td><td class="bad">1 031 966 (34 %)</td><td>300 ms</td><td>9</td></tr>
+  <tr><td>Sin mutex, quantum 20</td><td>3 000 000</td><td>3 000 000</td><td class="ok">0 (*)</td><td>300 ms</td><td>3</td></tr>
+  <tr><td>Con mutex, quantum 5</td><td>3 000 000</td><td>3 000 000</td><td class="ok">0</td><td>3 480 ms</td><td>2 086 436</td></tr>
+</table>
+<figure><img src="img/08_race.png"><figcaption>race sin y con mutex.</figcaption></figure>
+<p><b>Análisis:</b></p>
+<ul>
+  <li>Cada expropiación que cae entre la lectura y la escritura del contador hace que un hilo sobrescriba con un
+      valor viejo <b>todos los incrementos</b> que el otro hizo durante su quantum. Por eso la pérdida es enorme.</li>
+  <li>Cuantos más cambios de contexto hay (quantum menor), más pérdidas. (*) Con quantum 20 cada hilo termina dentro
+      de su primer quantum y no hay intercalado: el resultado es correcto <b>por casualidad</b>, no porque el
+      código sea correcto. Un error de concurrencia puede no manifestarse en una ejecución y sí en otra.</li>
+  <li>Con mutex el resultado es <b>siempre correcto</b>, pero 11 veces más lento. Se observó un
+      <b>convoy de bloqueo</b> (<i>lock convoy</i>): el mutex entrega el candado en orden FIFO al hilo que espera,
+      así que cuando el dueño intenta volver a tomarlo se bloquea, y desde entonces hay un cambio de contexto
+      <b>por cada iteración</b> (2 086 436). Es el precio de la equidad. Mutex con "competencia" (el que llega
+      primero lo toma) o secciones críticas más cortas lo reducirían.</li>
+</ul>
+
+<h1>6. Experimento 4 — Productor-consumidor</h1>
+<p><code>prodcons 8</code>: buffer de 4 posiciones, semáforos <i>vacíos</i> (inicia en 4) y <i>llenos</i> (inicia en
+0), más un mutex para el buffer. El consumidor es lento al inicio (200 ms por elemento) y rápido al final.</p>
+<figure><img src="img/09_prodcons.png"><figcaption>Productor-consumidor.</figcaption></figure>
+<p><b>Resultado:</b> el buffer llega a 4/4 y el productor <b>se bloquea</b> en <code>sem_wait(vacíos)</code> hasta
+que el consumidor libera una posición. Nunca hay desbordamiento ni lectura de posiciones vacías, y se producen y
+consumen exactamente 8 elementos, en orden.</p>
+
+<h1>7. Experimento 5 — Paginación bajo demanda y aislamiento</h1>
+<p><b>Comandos:</b> <code>mem</code>, <code>run memtest 8</code>, <code>run memtest 4</code>, <code>mem</code>, espera,
+<code>mem</code>.</p>
+<table>
+  <tr><th>Momento</th><th>Marcos usados</th><th>Fallos de página acumulados</th><th>Heap del kernel usado</th></tr>
+  <tr><td>Antes de crear procesos</td><td>0</td><td>0</td><td>32 KB</td></tr>
+  <tr><td>Con memtest(8 págs.) y memtest(4 págs.) vivos</td><td>16</td><td>12</td><td>64 KB</td></tr>
+  <tr><td>Después de que ambos terminan</td><td>0</td><td>12</td><td>32 KB</td></tr>
+</table>
+<figure><img src="img/10_memtest.png"><figcaption>memtest, pages y vmap.</figcaption></figure>
+<p><b>Análisis:</b></p>
+<ul>
+  <li>Cada página se asigna <b>en su primer acceso</b>: 8 + 4 = 12 fallos de página, uno por página.</li>
+  <li>Los 16 marcos ocupados son 12 páginas de datos + 2 directorios de páginas + 2 tablas de páginas (una por
+      proceso). Los 32 KB extra del heap son las dos pilas de hilo de 16 KB.</li>
+  <li>Ambos procesos usan la <b>misma dirección virtual</b> 0x40000000, pero el primero la obtuvo en el marco
+      0x401000 y el segundo en el 0x40B000: sus espacios de direcciones están <b>aislados</b>.</li>
+  <li>Al terminar los procesos, el kernel devuelve <b>todos</b> los marcos y la memoria del heap (no hay fugas).</li>
+  <li>Con <code>run segv</code>, el acceso a 0x40040000 (fuera del límite de 64 páginas) produce un fallo de
+      página que el kernel clasifica como inválido: termina a ese proceso y el sistema continúa.</li>
+</ul>
+<figure><img src="img/11_segv_mem.png"><figcaption>Fallo de segmentación y mapa de bits de marcos.</figcaption></figure>
+
+<h1>8. Experimento 6 — Detección y recuperación de deadlocks</h1>
+<p><b>Comandos:</b> <code>detect auto on</code> y luego <code>deadlock 2</code>, <code>deadlock 3</code> y
+<code>deadlock 5</code>. Cada hilo i toma R<sub>i</sub> y pide R<sub>i+1</sub> (espera circular).</p>
+<table>
+  <tr><th>Hilos</th><th>Ciclo detectado por deadlockd</th><th>Víctima (menor prioridad, más reciente)</th><th>Resultado</th></tr>
+  <tr><td>2</td><td>T25 → T26 → T25</td><td>T26</td><td>T25 obtiene R1 y R2 y termina</td></tr>
+  <tr><td>3</td><td>T27 → T28 → T29 → T27</td><td>T28</td><td>T27 y T29 terminan</td></tr>
+  <tr><td>5</td><td>T30 → T31 → T32 → T33 → T34 → T30</td><td>T33</td><td>Los 4 hilos restantes terminan, en cadena</td></tr>
+</table>
+<figure><img src="img/13_recover.png"><figcaption>Recuperación manual con detect recover.</figcaption></figure>
+<p><b>Análisis:</b> en todos los casos el demonio detectó el ciclo completo en menos de un segundo, sin
+intervención. Basta eliminar una sola víctima para romper la espera circular: al liberarse su recurso, la cadena
+de hilos bloqueados se desbloquea uno tras otro.</p>
+
+<h1>9. Experimento 7 — Algoritmo del banquero</h1>
+<p>Estado inicial (Silberschatz): Disponible = (3, 3, 2). El algoritmo de seguridad encuentra la secuencia
+<b>&lt;P1, P3, P4, P0, P2&gt;</b>, idéntica a la del libro de texto.</p>
+<table>
+  <tr><th>Solicitud</th><th>Resultado en MistiOS</th><th>Motivo</th></tr>
+  <tr><td>P1 pide (1, 0, 2)</td><td class="ok">CONCEDIDA</td><td>Tras simularla, sigue existiendo la secuencia segura &lt;P1, P3, P4, P0, P2&gt;</td></tr>
+  <tr><td>P4 pide (3, 3, 0)</td><td>ESPERA</td><td>Solo quedan (2, 3, 0) disponibles</td></tr>
+  <tr><td>P0 pide (0, 2, 0)</td><td class="bad">DENEGADA</td><td>Dejaría Disponible = (2, 1, 0): ningún proceso podría terminar (estado inseguro)</td></tr>
+</table>
+<figure><img src="img/14_banker.png"><figcaption>Algoritmo del banquero en MistiOS.</figcaption></figure>
+
+<h1>10. Conclusiones de las pruebas</h1>
+<ul>
+  <li>Los 9 componentes pasan sus pruebas funcionales (39/39) de forma automática y repetible.</li>
+  <li>Los resultados coinciden con la teoría del curso: SRTF minimiza la espera, RR minimiza la respuesta, el
+      quantum controla el equilibrio entre respuesta y sobrecarga, las prioridades estrictas causan inanición, la
+      falta de exclusión mutua corrompe datos compartidos y el banquero reproduce el ejemplo clásico.</li>
+  <li>Se observaron además dos fenómenos que no suelen verse en el papel: el resultado "correcto por casualidad" de
+      un programa con condición de carrera y el convoy de bloqueo de un mutex FIFO.</li>
+</ul>
+</body>
+</html>

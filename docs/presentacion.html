@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Presentación - MistiOS</title>
+<style>
+@font-face { font-family: "RC"; src: url("fonts/RobotoCondensed-Bold.ttf"); font-weight: bold; }
+@font-face { font-family: "Lato"; src: url("fonts/Lato-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: "Lato"; src: url("fonts/Lato-Bold.ttf"); font-weight: bold; }
+@font-face { font-family: "Lato"; src: url("fonts/Lato-Italic.ttf"); font-style: italic; }
+@font-face { font-family: "DJM"; src: url("fonts/DejaVuSansMono-Bold.ttf"); font-weight: bold; }
+@font-face { font-family: "DJM"; src: url("fonts/DejaVuSansMono.ttf"); font-weight: normal; }
+@page { size: 1280px 720px; margin: 0; }
+:root { --navy: #172852; --teal: #0e6f7d; --cyan: #17b6cf; --purple: #4c43a8; --lav: #6c63c9;
+        --gray: #4b5563; --light: #e8f3f8; --mint: #e1f3ee; --cream: #fdf2d6; --pink: #fbe6ea; --sun: #f2c46b; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Lato", sans-serif; color: #1f2937; }
+.s { width: 1280px; height: 720px; position: relative; overflow: hidden; break-after: page; background: #fff; padding: 0 56px; }
+.s:last-child { break-after: auto; }
+.s::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: var(--cyan); }
+.deco { position: absolute; right: 0; top: 0; }
+.pg { position: absolute; right: 56px; bottom: 20px; font-weight: bold; font-size: 14px; color: #1f5b7a; }
+h2 { font-family: "RC"; font-weight: bold; color: var(--navy); font-size: 40px; margin-top: 34px; letter-spacing: -.2px; }
+.sub { font-size: 23px; color: var(--gray); margin-top: 6px; line-height: 1.3; }
+h4 { font-family: "RC"; font-weight: bold; color: var(--navy); font-size: 21px; margin: 0 0 8px; }
+p, li { font-size: 19px; line-height: 1.4; }
+.row { display: flex; gap: 26px; margin-top: 22px; }
+.row > div { flex: 1; }
+.card { border-radius: 2px; padding: 14px 18px; font-size: 18px; line-height: 1.35; }
+.bl { background: var(--light); } .mi { background: var(--mint); } .cr { background: var(--cream); } .pk { background: var(--pink); }
+.card b.t { display: block; font-family: "RC"; color: var(--navy); font-size: 21px; margin-bottom: 4px; }
+.card.c { text-align: center; }
+.mono { font-family: "DJM"; font-weight: bold; color: var(--navy); }
+.card .mono { font-size: 15px; }
+table { border-collapse: collapse; width: 100%; font-size: 18px; }
+th { background: var(--navy); color: #fff; font-family: "RC"; font-size: 19px; padding: 9px 10px; text-align: center; }
+td { border: 1px solid #d5dbe5; padding: 7px 10px; text-align: center; }
+td.l, th.l { text-align: left; }
+tr:nth-child(even) td { background: #f1f5fc; }
+td.k { font-family: "RC"; color: var(--navy); font-size: 19px; }
+.hl { background: var(--mint) !important; color: var(--teal); font-weight: bold; }
+.bad { color: #b4233a; font-weight: bold; }
+.good { color: var(--teal); font-weight: bold; }
+.shot { width: 100%; border: 1px solid #cbd5e1; display: block; }
+.cap { font-size: 14px; font-style: italic; color: var(--gray); text-align: center; margin-top: 6px; }
+.num { list-style: none; }
+.num li { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.num li i { font-style: normal; flex: 0 0 24px; height: 24px; background: var(--navy); color: #fff; font-family: "RC"; font-size: 15px;
+            display: flex; align-items: center; justify-content: center; margin-top: 3px; }
+.bar { display: flex; height: 58px; margin-top: 6px; }
+.bar div { display: flex; align-items: center; justify-content: center; color: #fff; font-family: "RC"; font-size: 20px; border-right: 2px solid #fff; }
+.flow { display: flex; align-items: stretch; gap: 10px; margin-top: 18px; }
+.flow .st { flex: 1; background: var(--light); border-top: 5px solid var(--purple); padding: 12px 12px; }
+.flow .st b { display: block; font-family: "RC"; color: var(--navy); font-size: 20px; margin-bottom: 4px; }
+.flow .st span { font-size: 16px; line-height: 1.35; display: block; }
+.flow .ar { align-self: center; color: #6b7280; font-size: 28px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; }
+ul.b { margin-left: 22px; }
+ul.b li { margin-bottom: 7px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<div class="s">
+  <div style="position:absolute;left:54px;top:36px;font-family:RC;font-size:34px;color:var(--navy)">Proyecto final</div>
+  <img src="img/logo-unsa.png" style="position:absolute;right:52px;top:28px;height:62px">
+  <div style="position:absolute;left:66px;top:150px;font-family:RC;font-size:27px;color:var(--teal)">UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA</div>
+  <div style="position:absolute;left:62px;top:205px;font-family:RC;font-size:96px;color:var(--navy);letter-spacing:-1px">MistiOS</div>
+  <div style="position:absolute;left:68px;top:330px;font-size:33px;line-height:1.45;color:#1f2937">Mini sistema operativo educativo<br>para x86 en C y ensamblador</div>
+  <div style="position:absolute;left:68px;top:515px;font-size:25px;line-height:1.55;color:#5b6577">Curso: Sistemas Operativos<br>Docente: Ing. Norman Patrick Harvey Arce</div>
+  <div style="position:absolute;left:851px;top:155px;width:4px;height:452px;background:var(--cyan)"></div>
+  <div style="position:absolute;left:875px;top:180px">
+    <div style="font-family:RC;font-size:25px;color:var(--navy)">Integrantes</div>
+    <div style="font-size:23px;margin-top:30px">Llave Aguilar, Jafet Martin</div>
+    <div style="font-size:23px;margin-top:40px">Quispe Puma, Usiel Suriel</div>
+  </div>
+  <div class="pg">1/20</div>
+</div>
+
+<!-- 2. Objetivo -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>¿Qué es MistiOS?</h2>
+  <div class="sub">Un núcleo propio que arranca en QEMU y demuestra los 9 componentes pedidos en el proyecto.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px">
+    <div class="card bl"><b class="t">1 · Kernel y arranque</b>Bootloader propio → modo protegido</div>
+    <div class="card bl"><b class="t">2 · Shell</b>44 comandos propios</div>
+    <div class="card bl"><b class="t">3 · Procesos y PCB</b>PCB + TCB, cambio de contexto real</div>
+    <div class="card mi"><b class="t">4 · Planificación</b>Round Robin y prioridades</div>
+    <div class="card mi"><b class="t">5 · Hilos y sincronización</b>Mutex y semáforos</div>
+    <div class="card mi"><b class="t">6 · Memoria y paginación</b>Paginación bajo demanda</div>
+    <div class="card cr"><b class="t">7 · Manejo de E/S</b>VGA, teclado, COM1, PIT, RTC</div>
+    <div class="card cr"><b class="t">8 · Sistema de archivos</b>VFS: ramfs + procfs</div>
+    <div class="card cr"><b class="t">9 · Deadlocks</b>Grafo de espera y banquero</div>
+  </div>
+  <p style="margin-top:20px"><b style="font-family:RC;color:var(--navy);font-size:22px">Objetivo:</b> demostrar con un sistema que funciona, y no solo en teoría, los principios estudiados en el curso.</p>
+  <div class="pg">2/20</div>
+</div>
+
+<!-- 3. Arquitectura -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Arquitectura del sistema</h2>
+  <div class="sub">Núcleo monolítico: todos los subsistemas comparten el espacio del kernel.</div>
+  <div class="row">
+    <div style="flex:1.35">
+      <div class="bar" style="height:50px"><div style="flex:1;background:var(--navy)">Shell (PID 1) · hola · contador · cpu · memtest · hilos</div></div>
+      <div class="bar" style="height:44px;margin-top:4px"><div style="flex:1;background:var(--purple)">int 0x80 → yield · write · sleep · exit · getpid</div></div>
+      <div class="bar" style="height:50px;margin-top:4px"><div style="flex:1;background:var(--teal)">Procesos / hilos</div><div style="flex:1;background:var(--teal)">Planificador</div><div style="flex:1;background:var(--teal)">Sincronización</div><div style="flex:1;background:var(--teal)">Deadlocks</div></div>
+      <div class="bar" style="height:50px;margin-top:4px"><div style="flex:1.5;background:#2f8f9d">Memoria + paginación</div><div style="flex:1;background:#2f8f9d">VFS</div></div>
+      <div class="bar" style="height:50px;margin-top:4px"><div style="flex:1;background:var(--lav)">IDT · PIC · excepciones · VGA · teclado · COM1 · PIT · RTC</div></div>
+      <div class="bar" style="height:44px;margin-top:4px"><div style="flex:1;background:#8a93a6">Bootloader MBR (512 B) → modo protegido → kernel en 1 MB</div></div>
+      <div class="row" style="margin-top:18px;gap:12px">
+        <div class="card bl"><b class="t">Monolítico</b>Todo el kernel en un solo espacio</div>
+        <div class="card mi"><b class="t">Aislamiento</b>Cada proceso tiene su directorio de páginas</div>
+        <div class="card cr"><b class="t">int 0x80</b>Puerta de entrada al kernel</div>
+      </div>
+    </div>
+    <div>
+      <h4>Mapa de memoria física</h4>
+      <table>
+        <tr><th>Rango</th><th>Contenido</th></tr>
+        <tr><td class="k">0 – 1 MB</td><td>BIOS, VGA, bootloader</td></tr>
+        <tr><td class="k">1 – 2 MB</td><td>Kernel (58 KB)</td></tr>
+        <tr><td class="k">2 – 4 MB</td><td>Heap (kmalloc)</td></tr>
+        <tr><td class="k">4 MB – fin</td><td class="hl">Marcos de 4 KB</td></tr>
+      </table>
+      <p style="margin-top:16px;font-size:17px;color:var(--gray)">~4 000 líneas en C y NASM · GCC, ld, Make, QEMU y Git sobre WSL/Ubuntu.</p>
+    </div>
+  </div>
+  <div class="pg">3/20</div>
+</div>
+
+<!-- 4. Arranque -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>1 · Kernel y proceso de arranque</h2>
+  <div class="sub">Del encendido a la shell, con un bootloader escrito en ensamblador.</div>
+  <div class="flow">
+    <div class="st"><b>BIOS</b><span>Carga el MBR (512 B, firma 0xAA55) en 0x7C00</span></div><div class="ar">➜</div>
+    <div class="st"><b>Leer kernel</b><span>INT 13h por LBA, bloques de 32 sectores</span></div><div class="ar">➜</div>
+    <div class="st"><b>A20 + GDT</b><span>Segmentos planos de 4 GB</span></div><div class="ar">➜</div>
+    <div class="st"><b>Modo protegido</b><span>CR0.PE = 1 · copia el kernel a 1 MB</span></div><div class="ar">➜</div>
+    <div class="st"><b>kmain()</b><span>IDT, PIC, PIT, memoria, VFS, shell</span></div>
+  </div>
+  <div class="row" style="margin-top:18px">
+    <div style="flex:1.1"><img class="shot" src="img/01_arranque.png" style="height:300px;object-fit:cover;object-position:top"></div>
+    <div>
+      <div class="card bl" style="margin-bottom:12px"><b class="t">Modo real → modo protegido</b>De 16 bits y 1 MB a 32 bits y 4 GB.</div>
+      <div class="card mi"><b class="t">El arranque se vuelve "idle"</b>Al terminar, el flujo de arranque es el hilo ocioso: hace <span class="mono">hlt</span> cuando nadie más está listo.</div>
+    </div>
+  </div>
+  <div class="pg">4/20</div>
+</div>
+
+<!-- 5. Interrupciones / contexto -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Interrupciones y cambio de contexto</h2>
+  <div class="sub">Toda interrupción pasa por una rutina común que guarda los registros del hilo actual.</div>
+  <div class="flow">
+    <div class="st"><b>Hilo A</b><span>Ejecutándose</span></div><div class="ar">➜</div>
+    <div class="st"><b>IRQ 0 (reloj)</b><span>isr_common guarda los registros en la pila de A</span></div><div class="ar">➜</div>
+    <div class="st"><b>schedule()</b><span>Elige al hilo B y carga su CR3</span></div><div class="ar">➜</div>
+    <div class="st"><b>iret</b><span>Restaura los registros desde la pila de B</span></div><div class="ar">➜</div>
+    <div class="st" style="border-top-color:var(--teal)"><b>Hilo B</b><span>Continúa donde se quedó</span></div>
+  </div>
+  <div class="row" style="margin-top:26px">
+    <div class="card bl c"><b class="t">Excepciones</b><span class="mono">vectores 0 – 31</span><br>#14 = fallo de página</div>
+    <div class="card mi c"><b class="t">IRQ de hardware</b><span class="mono">vectores 32 – 47</span><br>PIC 8259 remapeado</div>
+    <div class="card cr c"><b class="t">Llamadas al sistema</b><span class="mono">int 0x80</span><br>número en EAX</div>
+  </div>
+  <p style="margin-top:22px">Clave: <b>isr_handler</b> devuelve el puntero de pila con el que se debe continuar. Si devuelve la pila de otro hilo, eso es un <b>cambio de contexto</b>.</p>
+  <div class="pg">5/20</div>
+</div>
+
+<!-- 6. Shell -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>2 · Shell con comandos propios</h2>
+  <div class="sub">Es el proceso 1. Mientras no hay teclas, se bloquea sin consumir CPU.</div>
+  <div class="row">
+    <div style="flex:1.1"><img class="shot" src="img/02_help.png"><div class="cap">Comando help en MistiOS.</div></div>
+    <div>
+      <table>
+        <tr><th>Categoría</th><th>Comandos</th></tr>
+        <tr><td class="k">General</td><td>10</td></tr>
+        <tr><td class="k">Procesos</td><td>7</td></tr>
+        <tr><td class="k">Planificación</td><td>3</td></tr>
+        <tr><td class="k">Sincronización</td><td>5</td></tr>
+        <tr><td class="k">Memoria</td><td>4</td></tr>
+        <tr><td class="k">Archivos</td><td>13</td></tr>
+        <tr><td class="k">E/S</td><td>2</td></tr>
+      </table>
+      <p style="margin-top:12px;font-size:17px">Historial ↑ ↓ · Ctrl+L · <span class="mono">echo &gt; archivo</span> · teclado latino/US · funciona también por puerto serie.</p>
+    </div>
+  </div>
+  <div class="pg">6/20</div>
+</div>
+
+<!-- 7. Procesos y PCB -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>3 · Gestión de procesos y PCB</h2>
+  <div class="sub">El proceso es dueño de los recursos; el hilo es la unidad que se ejecuta.</div>
+  <div class="row">
+    <div>
+      <div class="card bl" style="margin-bottom:12px"><b class="t">PCB (process_t)</b>PID, PPID · estado · prioridad · CR3 (directorio de páginas) · páginas y fallos de página · tiempo de CPU</div>
+      <div class="card mi" style="margin-bottom:12px"><b class="t">TCB (thread_t)</b>TID · estado · contexto guardado (ESP → EIP, registros) · pila de 16 KB · quantum · mutex que posee y que espera</div>
+      <div class="card cr"><b class="t">Estados</b>NUEVO → LISTO ⇄ EJECUTANDO → BLOQUEADO / DURMIENDO → TERMINADO</div>
+    </div>
+    <div style="flex:1.1"><img class="shot" src="img/03_procesos.png"><div class="cap">ps y threads con procesos en segundo plano.</div></div>
+  </div>
+  <div class="pg">7/20</div>
+</div>
+
+<!-- 8. Planificación real -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>4 · Planificación de CPU</h2>
+  <div class="sub">Apropiativa: el PIT interrumpe 100 veces por segundo y el quantum es configurable.</div>
+  <div class="row">
+    <div class="card bl c"><b class="t">Round Robin</b>Al agotar el quantum pasa el siguiente hilo listo</div>
+    <div class="card mi c"><b class="t">Prioridades (1 – 10)</b>Siempre el de mayor prioridad; entre iguales, RR</div>
+  </div>
+  <h4 style="margin-top:22px">Experimento bench: 3 procesos de CPU con prioridades 2, 5 y 8, durante 3 s</h4>
+  <table>
+    <tr><th>Configuración</th><th>Prioridad 2</th><th>Prioridad 5</th><th>Prioridad 8</th><th>Cambios de contexto</th></tr>
+    <tr><td class="k">RR · quantum 1 (10 ms)</td><td>33 %</td><td>33 %</td><td>33 %</td><td>304</td></tr>
+    <tr><td class="k">RR · quantum 5 (50 ms)</td><td>33 %</td><td>33 %</td><td>33 %</td><td>64</td></tr>
+    <tr><td class="k">RR · quantum 20 (200 ms)</td><td>33 %</td><td>33 %</td><td>33 %</td><td>19</td></tr>
+    <tr><td class="k">Prioridades</td><td class="bad">0 %</td><td class="bad">0 %</td><td class="hl">100 %</td><td>8</td></tr>
+  </table>
+  <p style="margin-top:14px">Un quantum menor da mejor respuesta, pero más sobrecarga. Las prioridades estrictas provocan <b>inanición</b>.</p>
+  <div class="pg">8/20</div>
+</div>
+
+<!-- 9. Simulador -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Simulador de algoritmos: simsched</h2>
+  <div class="sub">Misma carga de 5 procesos (P1 – P5) con cinco algoritmos distintos.</div>
+  <h4 style="margin-top:18px">Round Robin (q = 2) · diagrama de Gantt</h4>
+  <div class="bar" style="height:50px">
+    <div style="flex:2;background:#4c43a8">P1</div><div style="flex:2;background:#0e6f7d">P2</div><div style="flex:2;background:#172852">P3</div><div style="flex:2;background:#4c43a8">P1</div><div style="flex:2;background:#c08a1e">P4</div><div style="flex:2;background:#b4233a">P5</div><div style="flex:2;background:#0e6f7d">P2</div><div style="flex:2;background:#172852">P3</div><div style="flex:2;background:#4c43a8">P1</div><div style="flex:2;background:#c08a1e">P4</div><div style="flex:2;background:#172852">P3</div><div style="flex:2;background:#4c43a8">P1</div><div style="flex:1;background:#c08a1e">P4</div><div style="flex:3;background:#172852">P3</div>
+  </div>
+  <div style="position:relative;height:20px;font-size:14px;color:var(--gray);margin-top:3px">
+    <span style="position:absolute;left:0">0</span><span style="position:absolute;left:14.28%;transform:translateX(-50%)">4</span><span style="position:absolute;left:28.57%;transform:translateX(-50%)">8</span><span style="position:absolute;left:42.86%;transform:translateX(-50%)">12</span><span style="position:absolute;left:57.14%;transform:translateX(-50%)">16</span><span style="position:absolute;left:71.43%;transform:translateX(-50%)">20</span><span style="position:absolute;left:85.71%;transform:translateX(-50%)">24</span><span style="position:absolute;right:0">28</span>
+  </div>
+  <table style="margin-top:16px">
+    <tr><th>Algoritmo</th><th>Espera promedio</th><th>Retorno promedio</th><th>Respuesta promedio</th><th>Despachos</th></tr>
+    <tr><td class="k">FCFS</td><td>11,40</td><td>17,00</td><td>11,40</td><td>5</td></tr>
+    <tr><td class="k">SJF</td><td>8,20</td><td>13,80</td><td>8,20</td><td>5</td></tr>
+    <tr><td class="k">SRTF</td><td class="hl">6,60</td><td class="hl">12,20</td><td>4,40</td><td>6</td></tr>
+    <tr><td class="k">Prioridad</td><td>8,20</td><td>13,80</td><td>8,20</td><td>5</td></tr>
+    <tr><td class="k">Round Robin</td><td>13,00</td><td>18,60</td><td class="hl">2,80</td><td>15</td></tr>
+  </table>
+  <div class="row" style="margin-top:18px">
+    <div class="card mi"><b class="t">SRTF: menor espera</b>Siempre atiende el trabajo con menos tiempo restante</div>
+    <div class="card bl"><b class="t">RR: mejor respuesta</b>Todos empiezan pronto, pero con 3 veces más despachos</div>
+    <div class="card cr"><b class="t">FCFS: efecto convoy</b>P5, con ráfaga 2, espera a los procesos largos</div>
+  </div>
+  <div class="pg">9/20</div>
+</div>
+
+<!-- 10. Hilos y sincronización -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>5 · Threads y sincronización</h2>
+  <div class="sub">contador++ no es atómico: leer → sumar → escribir. El reloj puede interrumpir en medio.</div>
+  <div class="row">
+    <div class="card bl c"><b class="t">Mutex</b>Dueño + cola FIFO. Al liberarse, se entrega al primero en espera</div>
+    <div class="card mi c"><b class="t">Semáforo</b>Contador + cola · P = sem_wait · V = sem_signal</div>
+    <div class="card cr c"><b class="t">Atomicidad</b>Un solo CPU: se ejecuta con las interrupciones deshabilitadas</div>
+  </div>
+  <h4 style="margin-top:22px">Experimento race: 2 hilos × 1 500 000 incrementos (se espera 3 000 000)</h4>
+  <table>
+    <tr><th>Configuración</th><th>Resultado</th><th>Incrementos perdidos</th><th>Tiempo</th></tr>
+    <tr><td class="k">Sin mutex · quantum 1</td><td>1 606 467</td><td class="bad">46 %</td><td>300 ms</td></tr>
+    <tr><td class="k">Sin mutex · quantum 5</td><td>1 968 034</td><td class="bad">34 %</td><td>300 ms</td></tr>
+    <tr><td class="k">Con mutex</td><td class="hl">3 000 000</td><td class="good">0 %</td><td>3 480 ms</td></tr>
+  </table>
+  <h4 style="margin-top:18px">¿Cómo se pierden los incrementos?</h4>
+  <div class="flow" style="margin-top:4px">
+    <div class="st"><b>Hilo A lee</b><span>tmp = 100</span></div><div class="ar">➜</div>
+    <div class="st" style="border-top-color:#b4233a"><b>Reloj: cambio</b><span>A queda a medias</span></div><div class="ar">➜</div>
+    <div class="st"><b>Hilo B</b><span>Incrementa hasta 900</span></div><div class="ar">➜</div>
+    <div class="st" style="border-top-color:#b4233a"><b>Hilo A escribe</b><span>contador = 101: se pierden 800</span></div>
+  </div>
+  <p style="margin-top:10px;font-size:17px">Con mutex el resultado es correcto, pero 11 veces más lento: el traspaso FIFO causa un <b>convoy de bloqueo</b> (2 millones de cambios de contexto).</p>
+  <div class="pg">10/20</div>
+</div>
+
+<!-- 11. Productor consumidor -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Productor – consumidor con semáforos</h2>
+  <div class="sub">Buffer acotado de 4 posiciones protegido con dos semáforos y un mutex.</div>
+  <div class="row">
+    <div>
+      <h4>Buffer lleno: el productor se bloquea</h4>
+      <div class="bar"><div style="flex:1;background:var(--purple)">40</div><div style="flex:1;background:var(--purple)">50</div><div style="flex:1;background:var(--purple)">60</div><div style="flex:1;background:var(--purple)">70</div></div>
+      <div class="row" style="margin-top:20px">
+        <div class="card cr c"><span class="mono" style="font-size:20px">vacíos = 4</span><br>P() antes de producir</div>
+        <div class="card mi c"><span class="mono" style="font-size:20px">llenos = 0</span><br>P() antes de consumir</div>
+      </div>
+      <p style="margin-top:18px">Nunca hay desbordamiento ni lecturas vacías, y se consumen los 8 elementos en orden.</p>
+    </div>
+    <div style="flex:1.05"><img class="shot" src="img/09_prodcons.png"><div class="cap">prodcons 8 en MistiOS.</div></div>
+  </div>
+  <div class="pg">11/20</div>
+</div>
+
+<!-- 12. Memoria y paginación -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>6 · Memoria y paginación</h2>
+  <div class="sub">Paginación x86 de 2 niveles con páginas de 4 KB. Cada proceso tiene su propio directorio de páginas.</div>
+  <h4 style="margin-top:18px">Dirección virtual de 32 bits: 0x40002000</h4>
+  <div class="bar" style="height:54px"><div style="flex:10;background:var(--purple)">Directorio · 10 bits</div><div style="flex:10;background:var(--teal)">Tabla · 10 bits</div><div style="flex:12;background:var(--navy)">Desplazamiento · 12 bits</div></div>
+  <div class="row" style="margin-top:16px">
+    <div class="card bl c"><b class="t">1. Directorio</b><span class="mono">0x40002000 &gt;&gt; 22 = 256</span></div>
+    <div class="card bl c"><b class="t">2. Tabla</b><span class="mono">(va &gt;&gt; 12) &amp; 0x3FF = 2</span></div>
+    <div class="card bl c"><b class="t">3. Desplazamiento</b><span class="mono">va &amp; 0xFFF = 0</span></div>
+    <div class="card mi c"><b class="t">4. Dirección física</b><span class="mono">marco 0x404000</span></div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <div class="card cr"><b class="t">Mapa de bits de marcos</b>Marcos de 4 KB desde 4 MB · <span class="mono">mem mapa</span></div>
+    <div class="card cr"><b class="t">Heap first-fit</b>kmalloc divide bloques; kfree fusiona los vecinos · <span class="mono">heap test</span></div>
+    <div class="card pk"><b class="t">Página 0 sin mapear</b>Acceder a un puntero NULL provoca un fallo de página</div>
+  </div>
+  <h4 style="margin-top:20px">Aislamiento: la misma dirección virtual en dos procesos</h4>
+  <table>
+    <tr><th>Proceso</th><th>Dirección virtual</th><th>Marco físico</th></tr>
+    <tr><td class="k">memtest (PID 18)</td><td class="mono">0x40000000</td><td class="hl">0x401000</td></tr>
+    <tr><td class="k">memtest (PID 19)</td><td class="mono">0x40000000</td><td class="hl">0x40B000</td></tr>
+  </table>
+  <div class="pg">12/20</div>
+</div>
+
+<!-- 13. Paginación bajo demanda -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Paginación bajo demanda y aislamiento</h2>
+  <div class="sub">Un proceso no recibe páginas al crearse: las obtiene en su primer acceso.</div>
+  <div class="row">
+    <div>
+      <div class="flow" style="margin-top:0;flex-direction:column;gap:6px">
+        <div class="st"><b>Acceso a 0x40002000</b><span>La página no está presente → excepción #14</span></div>
+        <div class="st"><b>Leer CR2</b><span>¿La dirección pertenece a la región del proceso?</span></div>
+      </div>
+      <div class="row" style="margin-top:10px;gap:10px">
+        <div class="card mi"><b class="t">Sí → asignar</b>Se toma un marco libre, se mapea y se reintenta</div>
+        <div class="card pk"><b class="t">No → segfault</b>Solo termina ese proceso</div>
+      </div>
+      <table style="margin-top:14px;font-size:16px">
+        <tr><th>Momento</th><th>Marcos</th><th>Fallos</th></tr>
+        <tr><td class="k">Antes</td><td>0</td><td>0</td></tr>
+        <tr><td class="k">2 procesos (8 + 4 páginas)</td><td>16</td><td>12</td></tr>
+        <tr><td class="k">Después de terminar</td><td class="hl">0</td><td>12</td></tr>
+      </table>
+    </div>
+    <div style="flex:1.05"><img class="shot" src="img/10_memtest.png"><div class="cap">memtest, pages y vmap: traducción virtual → física.</div></div>
+  </div>
+  <div class="pg">13/20</div>
+</div>
+
+<!-- 14. E/S -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>7 · Manejo de entrada y salida</h2>
+  <div class="sub">E/S dirigida por interrupciones: nadie espera de forma activa.</div>
+  <div class="row">
+    <div style="flex:1.15">
+      <table>
+        <tr><th>Dispositivo</th><th>Mecanismo</th></tr>
+        <tr><td class="k">Pantalla VGA 80×25</td><td>Memoria mapeada en 0xB8000</td></tr>
+        <tr><td class="k">Teclado PS/2</td><td>IRQ 1 · puerto 0x60</td></tr>
+        <tr><td class="k">Puerto serie COM1</td><td>IRQ 4 · UART 16550</td></tr>
+        <tr><td class="k">Temporizador PIT</td><td>IRQ 0 · 100 Hz</td></tr>
+        <tr><td class="k">Reloj RTC (CMOS)</td><td>Puertos 0x70 / 0x71</td></tr>
+      </table>
+      <div class="flow" style="margin-top:18px">
+        <div class="st"><b>IRQ 1</b><span>Lee el scancode</span></div><div class="ar">➜</div>
+        <div class="st"><b>Buffer</b><span>Circular, de la terminal</span></div><div class="ar">➜</div>
+        <div class="st" style="border-top-color:var(--teal)"><b>Despierta</b><span>A la shell bloqueada</span></div>
+      </div>
+    </div>
+    <div><img class="shot" src="img/16_proc_irq.png"><div class="cap">/proc/meminfo, irq, date y uptime.</div></div>
+  </div>
+  <div class="pg">14/20</div>
+</div>
+
+<!-- 15. VFS -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>8 · Sistema de archivos virtual</h2>
+  <div class="sub">Una sola interfaz (lookup, read, write) sobre distintos tipos de archivo.</div>
+  <div class="row">
+    <div>
+      <div class="card bl" style="margin-bottom:12px"><b class="t">Nodos-i en árbol</b>Hasta 128 nodos · rutas absolutas y relativas · <span class="mono">.</span> y <span class="mono">..</span></div>
+      <div class="card mi" style="margin-bottom:12px"><b class="t">ramfs</b>Directorios y archivos con sus datos en el heap del kernel</div>
+      <div class="card cr" style="margin-bottom:12px"><b class="t">procfs: /proc</b>meminfo, procesos, cpuinfo, interrupts... se <b>generan al leerlos</b></div>
+      <p style="font-size:17px">ls · cd · pwd · mkdir · touch · cat · write · rm · mv · cp · stat · tree · df</p>
+    </div>
+    <div style="flex:1.05"><img class="shot" src="img/15_archivos.png"><div class="cap">Operaciones sobre archivos y tree.</div></div>
+  </div>
+  <div class="pg">15/20</div>
+</div>
+
+<!-- 16. Deadlocks -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>9 · Detección de deadlocks</h2>
+  <div class="sub">Grafo de espera: Ti → Tj si Ti espera un mutex de Tj. Hay deadlock si y solo si hay un ciclo.</div>
+  <div class="row">
+    <div>
+      <svg width="520" height="190" style="margin-top:4px">
+        <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs>
+        <rect x="20" y="20" width="160" height="56" fill="#e8f3f8" stroke="#4c43a8"/><text x="100" y="55" text-anchor="middle" font-family="RC" font-size="22" fill="#172852">T22 · tiene R1</text>
+        <rect x="340" y="20" width="160" height="56" fill="#e8f3f8" stroke="#4c43a8"/><text x="420" y="55" text-anchor="middle" font-family="RC" font-size="22" fill="#172852">T23 · tiene R2</text>
+        <path d="M182,38 L336,38" stroke="#4b5563" stroke-width="3" marker-end="url(#a)"/><text x="260" y="30" text-anchor="middle" font-family="Lato" font-size="16" fill="#4b5563">espera R2</text>
+        <path d="M338,62 L184,62" stroke="#b4233a" stroke-width="3" marker-end="url(#a)"/><text x="260" y="88" text-anchor="middle" font-family="Lato" font-size="16" fill="#b4233a">espera R1</text>
+        <rect x="120" y="120" width="280" height="50" fill="#fbe6ea"/><text x="260" y="152" text-anchor="middle" font-family="RC" font-size="22" fill="#b4233a">Ciclo: T22 → T23 → T22</text>
+      </svg>
+      <ul class="num" style="margin-top:8px">
+        <li><i>1</i><span>Víctima: el hilo de menor prioridad (o el más reciente)</span></li>
+        <li><i>2</i><span>Se liberan sus mutex y los demás continúan</span></li>
+        <li><i>3</i><span>deadlockd revisa el grafo cada segundo</span></li>
+      </ul>
+    </div>
+    <div>
+      <img class="shot" src="img/12_deadlock.png">
+      <table style="margin-top:10px;font-size:16px">
+        <tr><th>Hilos</th><th>Detectado</th><th>Resuelto</th></tr>
+        <tr><td class="k">2</td><td class="good">&lt; 1 s</td><td class="good">Sí</td></tr>
+        <tr><td class="k">3</td><td class="good">&lt; 1 s</td><td class="good">Sí</td></tr>
+        <tr><td class="k">5</td><td class="good">&lt; 1 s</td><td class="good">Sí</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="pg">16/20</div>
+</div>
+
+<!-- 17. Banquero -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Evasión: algoritmo del banquero</h2>
+  <div class="sub">Solo se concede una solicitud si el sistema queda en un estado seguro.</div>
+  <div class="row">
+    <div>
+      <table>
+        <tr><th>Proceso</th><th>Asignado</th><th>Máximo</th><th>Necesita</th></tr>
+        <tr><td class="k">P0</td><td>0 1 0</td><td>7 5 3</td><td>7 4 3</td></tr>
+        <tr><td class="k">P1</td><td>2 0 0</td><td>3 2 2</td><td>1 2 2</td></tr>
+        <tr><td class="k">P2</td><td>3 0 2</td><td>9 0 2</td><td>6 0 0</td></tr>
+        <tr><td class="k">P3</td><td>2 1 1</td><td>2 2 2</td><td>0 1 1</td></tr>
+        <tr><td class="k">P4</td><td>0 0 2</td><td>4 3 3</td><td>4 3 1</td></tr>
+      </table>
+      <p style="margin-top:10px">Disponible = (3, 3, 2) · Secuencia segura: <b style="color:var(--teal)">&lt;P1, P3, P4, P0, P2&gt;</b></p>
+    </div>
+    <div>
+      <div class="card mi" style="margin-bottom:10px"><b class="t">P1 pide (1, 0, 2) → CONCEDIDA</b>Sigue existiendo una secuencia segura</div>
+      <div class="card cr" style="margin-bottom:10px"><b class="t">P4 pide (3, 3, 0) → ESPERA</b>Solo quedan (2, 3, 0) disponibles</div>
+      <div class="card pk"><b class="t">P0 pide (0, 2, 0) → DENEGADA</b>Dejaría (2, 1, 0): ningún proceso podría terminar</div>
+    </div>
+  </div>
+  <div class="pg">17/20</div>
+</div>
+
+<!-- 18. Pruebas -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Pruebas y experimentos</h2>
+  <div class="sub">QEMU sin ventana + comandos enviados por el puerto serie = pruebas automáticas y repetibles.</div>
+  <div class="row">
+    <div class="card mi c" style="flex:.8;display:flex;flex-direction:column;justify-content:center">
+      <div style="font-family:RC;font-size:92px;color:var(--teal)">39 / 39</div>
+      <div style="font-size:21px">pruebas aprobadas</div>
+      <div class="mono" style="margin-top:10px;font-size:19px">make test</div>
+    </div>
+    <div>
+      <table style="font-size:17px">
+        <tr><th>Componente</th><th>Pruebas</th></tr>
+        <tr><td class="k">Arranque y kernel</td><td>5</td></tr>
+        <tr><td class="k">Shell</td><td>3</td></tr>
+        <tr><td class="k">Procesos y PCB</td><td>4</td></tr>
+        <tr><td class="k">Planificación</td><td>4</td></tr>
+        <tr><td class="k">Hilos y sincronización</td><td>4</td></tr>
+        <tr><td class="k">Memoria y paginación</td><td>5</td></tr>
+        <tr><td class="k">E/S</td><td>2</td></tr>
+        <tr><td class="k">Sistema de archivos</td><td>5</td></tr>
+        <tr><td class="k">Deadlocks</td><td>7</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="pg">18/20</div>
+</div>
+
+<!-- 19. Demostración -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Demostración funcional</h2>
+  <div class="sub">MistiOS ejecutándose en QEMU: make run.</div>
+  <div class="row">
+    <div style="flex:1.2"><img class="shot" src="img/13_recover.png"><div class="cap">Recuperación de un deadlock con detect recover.</div></div>
+    <div>
+      <h4>Recorrido de la demo</h4>
+      <ul class="num">
+        <li><i>1</i><span><span class="mono">run</span>, <span class="mono">ps</span>, <span class="mono">pcb</span>: procesos</span></li>
+        <li><i>2</i><span><span class="mono">simsched</span>, <span class="mono">bench</span>: planificación</span></li>
+        <li><i>3</i><span><span class="mono">race</span>, <span class="mono">prodcons</span>: sincronización</span></li>
+        <li><i>4</i><span><span class="mono">memtest</span>, <span class="mono">vmap</span>, <span class="mono">segv</span>: memoria</span></li>
+        <li><i>5</i><span><span class="mono">deadlock</span>, <span class="mono">detect</span>, <span class="mono">banker</span></span></li>
+        <li><i>6</i><span><span class="mono">mkdir</span>, <span class="mono">write</span>, <span class="mono">cat /proc</span>, <span class="mono">irq</span></span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">19/20</div>
+</div>
+
+<!-- 20. Conclusiones -->
+<div class="s">
+  <svg class="deco" width="240" height="60"><line x1="105" y1="15" x2="240" y2="15" stroke="#17b6cf" stroke-width="1.6"/><circle cx="105" cy="15" r="4.5" fill="#17b6cf"/><polyline points="0,18 68,18 102,48 240,48" fill="none" stroke="#6c63c9" stroke-width="3"/></svg>
+  <h2>Conclusiones</h2>
+  <div class="sub">MistiOS nos permitió ver funcionando en un solo sistema todos los conceptos del curso.</div>
+  <ul class="num" style="margin-top:26px">
+    <li><i>1</i><span>Los 9 componentes funcionan dentro de un sistema que arranca desde su propio bootloader.</span></li>
+    <li><i>2</i><span>Un proceso es un contexto de CPU guardado más sus recursos: cambiar de contexto es "regresar" de una interrupción a otra pila.</span></li>
+    <li><i>3</i><span>Los experimentos confirmaron la teoría: SRTF minimiza la espera, RR la respuesta y las prioridades estrictas causan inanición.</span></li>
+    <li><i>4</i><span>Sin exclusión mutua se pierden datos. La paginación aísla a los procesos y libera toda su memoria al terminar.</span></li>
+  </ul>
+  <h4 style="margin-top:20px">Trabajo futuro y referencias</h4>
+  <p style="font-size:15px;color:var(--gray);line-height:1.6">Anillo 3 con TSS · cargador ELF · sistema de archivos en disco (ATA + FAT) · envejecimiento de prioridades<br>
+  [1] Silberschatz, Galvin y Gagne: <i>Operating System Concepts</i> · [2] Tanenbaum: <i>Modern Operating Systems</i> · [3] OSDev Wiki · [4] Intel SDM Vol. 3A<br>
+  Repositorio: github.com/usiel33/MistiOS</p>
+  <div class="pg">20/20</div>
+</div>
+
+</body>
+</html>
